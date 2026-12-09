@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Enterprise AI Dashboard Automation</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Cinzel:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/dashboard.css">
+</head>
+<body>
+
+<!-- ===== ICON SPRITE ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 19V5"/><path d="M4 19h16"/><rect x="7" y="11" width="3" height="5"/><rect x="13" y="7" width="3" height="9"/></symbol>
+  <symbol id="i-predict" viewBox="0 0 24 24"><path d="M3 17l5-6 4 4 8-9"/><path d="M16 6h4v4"/></symbol>
+  <symbol id="i-source" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></symbol>
+  <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 2v6M15 2v6"/><path d="M7 8h10v3a5 5 0 0 1-10 0z"/><path d="M12 16v6"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.5-2.4 1a7 7 0 0 0-2-1.2l-.4-2.6h-4l-.4 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.5 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.5 2.4-1a7 7 0 0 0 2 1.2l.4 2.6h4l.4-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.5-2-1.5A7 7 0 0 0 19 12z"/></symbol>
+  <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M8 7l4-4 4 4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+  <symbol id="i-ai" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="2"/><path d="M12 3v4M8 13h.01M16 13h.01M9 17h6"/></symbol>
+  <symbol id="i-grafana" viewBox="0 0 24 24"><path d="M3 17l5-6 4 4 8-9"/><circle cx="20" cy="6" r="2"/></symbol>
+  <symbol id="i-jira" viewBox="0 0 24 24"><path d="M12 2l5 5-5 5-5-5z"/><path d="M12 12l5 5-5 5-5-5z"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M6 18a4 4 0 0 1 0-8 6 6 0 0 1 11.5 1.5A3.5 3.5 0 0 1 18 18z"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18z"/></symbol>
+  <symbol id="i-sheet" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v12M6 12l6 6 6-6"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V8M6 12l6-6 6 6"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="1"/><path d="M8 17h8v4H8z"/></symbol>
+  <symbol id="i-trend-up" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2 2M16 16l2 2M18 6l-2 2M8 16l-2 2"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></symbol>
+  <symbol id="i-bar" viewBox="0 0 24 24"><rect x="4" y="11" width="4" height="9"/><rect x="10" y="6" width="4" height="14"/><rect x="16" y="13" width="4" height="7"/></symbol>
+  <symbol id="i-line" viewBox="0 0 24 24"><path d="M3 17l5-5 4 3 8-9"/></symbol>
+  <symbol id="i-pie" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M12 3v9h9"/></symbol>
+  <symbol id="i-area" viewBox="0 0 24 24"><path d="M3 17l5-5 4 3 8-9v11H3z"/></symbol>
+  <symbol id="i-donut" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></symbol>
+  <symbol id="i-radar" viewBox="0 0 24 24"><path d="M12 2l9 7-3.5 11h-11L3 9z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-scatter" viewBox="0 0 24 24"><circle cx="6" cy="16" r="1.5"/><circle cx="11" cy="9" r="1.5"/><circle cx="16" cy="13" r="1.5"/><circle cx="19" cy="6" r="1.5"/></symbol>
+  <symbol id="i-polar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 12V3M12 12l7 5M12 12l-7 5"/></symbol>
+  <symbol id="i-hbar" viewBox="0 0 24 24"><rect x="3" y="4" width="12" height="4"/><rect x="3" y="10" width="18" height="4"/><rect x="3" y="16" width="8" height="4"/></symbol>
+  <symbol id="i-stack" viewBox="0 0 24 24"><path d="M5 20V12h4v8M5 12V8h4v4M11 20V9h4v11M11 9V5h4v4M17 20v-6h4v6M17 14v-3h4v3"/></symbol>
+  <symbol id="i-combo" viewBox="0 0 24 24"><rect x="4" y="13" width="3" height="7"/><rect x="10.5" y="10" width="3" height="10"/><rect x="17" y="14" width="3" height="6"/><path d="M3 9l6-4 6 3 6-5"/></symbol>
+  <symbol id="i-step" viewBox="0 0 24 24"><path d="M3 18h5v-6h5V7h5V4h3"/></symbol>
+  <symbol id="i-waterfall" viewBox="0 0 24 24"><rect x="3" y="12" width="4" height="8"/><rect x="8.5" y="7" width="4" height="5"/><rect x="14" y="9" width="3.5" height="3"/><rect x="19" y="9" width="2.5" height="11"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/></symbol>
+  <symbol id="i-treemap" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M12 3v18M12 12h9M16.5 12v9"/></symbol>
+  <symbol id="i-funnel" viewBox="0 0 24 24"><path d="M3 5h18M6 10h12M9 15h6M11 20h2"/></symbol>
+  <symbol id="i-hist" viewBox="0 0 24 24"><path d="M3 20h18"/><rect x="4" y="13" width="4" height="7"/><rect x="8" y="6" width="4" height="14"/><rect x="12" y="9" width="4" height="11"/><rect x="16" y="15" width="4" height="5"/></symbol>
+  <symbol id="i-heat" viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="5"/><rect x="9.5" y="3" width="5" height="5"/><rect x="16" y="3" width="5" height="5"/><rect x="3" y="9.5" width="5" height="5"/><rect x="9.5" y="9.5" width="5" height="5"/><rect x="16" y="9.5" width="5" height="5"/><rect x="3" y="16" width="5" height="5"/><rect x="9.5" y="16" width="5" height="5"/><rect x="16" y="16" width="5" height="5"/></symbol>
+  <symbol id="i-kpi" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 10h6M7 15l3-2 3 1 4-4"/></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 9h18M3 14h18M9 9v11"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5h16l-6 8v6l-4-2v-4z"/></symbol>
+  <symbol id="i-drag" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+</svg>
+
+<div class="aurora"><i></i></div>
+
+<div class="app">
+
+  <!-- ===== TOP BAR ===== -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-name">Dashboard Automation<small>ENTERPRISE AI ANALYTICS</small></div>
+    </div>
+    <div class="spacer"></div>
+    <div class="env-pill"><span class="dot off" id="aiDot"></span> Claude&nbsp;·&nbsp;<b id="aiModelLabel" style="color:var(--txt)">claude-opus-5-5</b></div>
+    <div class="env-pill"><span class="dot off" id="liveDot"></span> <span id="liveLabel">Live data off</span></div>
+    <button class="top-btn" onclick="openSettings()"><svg class="ic sm"><use href="#i-settings"/></svg> Settings</button>
+    <button class="top-btn primary" onclick="openWizard()"><svg class="ic sm"><use href="#i-plus"/></svg> New Dashboard</button>
+    <div class="avatar" id="topAvatar" title="" style="font-weight:700;font-size:12px;color:var(--brand)">AR</div>
+  </header>
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar">
+    <div class="nav-label">Workspace</div>
+    <div class="nav-item active" data-view="home" onclick="nav('home')"><svg class="ic"><use href="#i-home"/></svg> Home</div>
+    <div class="nav-item highlight" onclick="openWizard()"><svg class="ic"><use href="#i-plus"/></svg> Add Files / Data <span class="badge">NEW</span></div>
+    <div class="nav-item" data-view="builder" onclick="nav('builder')"><svg class="ic"><use href="#i-spark"/></svg> Create with AI <span class="badge">PROMPT</span></div>
+    <div class="nav-item" data-view="dashboard" onclick="nav('dashboard')"><svg class="ic"><use href="#i-chart"/></svg> Dashboard</div>
+    <div class="nav-item" data-view="cfo" onclick="nav('cfo')"><svg class="ic"><use href="#i-trend-up"/></svg> CFO Dashboard <span class="badge">EXEC</span></div>
+    <div class="nav-item" data-view="insights" onclick="nav('insights')"><svg class="ic"><use href="#i-ai"/></svg> AI Analysis <span class="badge">AI</span></div>
+    <div class="nav-item" data-view="reports" onclick="nav('reports')"><svg class="ic"><use href="#i-export"/></svg> AI Reports <span class="badge">PPT</span></div>
+    <div class="nav-item" data-view="lineage" onclick="nav('lineage')"><svg class="ic"><use href="#i-source"/></svg> Data Lineage</div>
+    <div class="nav-item" data-view="predictive" onclick="nav('predictive')"><svg class="ic"><use href="#i-predict"/></svg> Predictive Analysis</div>
+    <div class="nav-item" data-view="comparison" onclick="nav('comparison')"><svg class="ic"><use href="#i-grid"/></svg> Comparison</div>
+    <div class="nav-item" data-view="whatif" onclick="nav('whatif')"><svg class="ic"><use href="#i-target"/></svg> What-If Analysis</div>
+
+    <div class="nav-label">Autonomous</div>
+    <div class="nav-item" data-view="auto" onclick="nav('auto')"><svg class="ic"><use href="#i-bolt"/></svg> Autonomous Mode <span class="badge">AGENT</span></div>
+
+    <div class="nav-label">Access</div>
+    <div class="nav-item" data-view="rbac" onclick="nav('rbac')"><svg class="ic"><use href="#i-user"/></svg> Access Control <span class="badge">RBAC</span></div>
+
+    <div class="nav-label">Data</div>
+    <div class="nav-item" data-view="sources" onclick="nav('sources')"><svg class="ic"><use href="#i-source"/></svg> Data Sources</div>
+    <div class="nav-item" data-view="connections" onclick="nav('connections')"><svg class="ic"><use href="#i-plug"/></svg> Integrations</div>
+    <div class="nav-item" data-view="jira" onclick="nav('jira')"><svg class="ic"><use href="#i-jira"/></svg> Jira (MCP)</div>
+
+    <div class="nav-label">System</div>
+    <div class="nav-item" data-view="settings" onclick="nav('settings')"><svg class="ic"><use href="#i-settings"/></svg> Settings</div>
+    <div class="nav-item" onclick="exportReport()"><svg class="ic"><use href="#i-export"/></svg> Export Report</div>
+
+    <div class="sb-foot">
+      <b>AI Engine</b><br>
+      <span id="sbModel">claude-opus-5-5</span> · Anthropic API
+      <div class="mini-bar"><i id="sbBar"></i></div>
+      <div style="margin-top:7px" id="sbAiStatus">Checking AI engine…</div>
+    </div>
+  </aside>
+
+  <!-- ===== MAIN ===== -->
+  <main class="main" id="main">
+
+    <!-- HOME -->
+    <section class="view show" id="view-home">
+      <div class="page-head">
+        <div>
+          <div class="crumbs">Workspace / <b>Home</b></div>
+          <h1>Workspace overview</h1>
+          <p>Build enterprise dashboards from any data source with AI. Import a file or connect a database, and the platform cleans the data, suggests charts, and opens a live dashboard you can query in natural language.</p>
+        </div>
+        <button class="btn primary" onclick="openWizard()"><svg class="ic sm"><use href="#i-plus"/></svg> Create Dashboard</button>
+      </div>
+
+      <!-- AI prompt → build a dashboard -->
+      <div class="promptbar inline accent">
+        <div class="pb-answer" id="ansHome"></div>
+        <div class="pb-input">
+          <span class="pb-icon"><svg class="ic sm"><use href="#i-spark"/></svg></span>
+          <input id="homeBar" placeholder="Describe a dashboard to build from your data… e.g. “bar of revenue by region and a pie of units sold”" onkeydown="if(event.key==='Enter')buildFromPrompt()">
+          <button class="pb-send" onclick="buildFromPrompt()"><svg class="ic sm"><use href="#i-spark"/></svg> Build</button>
+        </div>
+      </div>
+
+      <div class="grid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="card hover" onclick="wizardSource('file')">
+          <div class="ico" style="width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:var(--brand2);background:rgba(59,130,246,.12)"><svg class="ic"><use href="#i-file"/></svg></div>
+          <h3 style="margin:14px 0 6px;font-size:15px;font-weight:600">Import Files</h3>
+          <p style="color:var(--muted);font-size:12.5px;margin:0">Upload CSV, Excel, or JSON. Columns are auto-detected, the data is cleaned, and stored.</p>
+        </div>
+        <div class="card hover" onclick="wizardSource('postgres')">
+          <div class="ico" style="width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:var(--brand2);background:rgba(59,130,246,.12)"><svg class="ic"><use href="#i-db"/></svg></div>
+          <h3 style="margin:14px 0 6px;font-size:15px;font-weight:600">Connect a Database</h3>
+          <p style="color:var(--muted);font-size:12.5px;margin:0">PostgreSQL, MySQL, BigQuery, Snowflake and more — queried live through FastAPI.</p>
+        </div>
+        <div class="card hover" onclick="nav('predictive')">
+          <div class="ico" style="width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:var(--brand2);background:rgba(59,130,246,.12)"><svg class="ic"><use href="#i-predict"/></svg></div>
+          <h3 style="margin:14px 0 6px;font-size:15px;font-weight:600">Predictive Analysis</h3>
+          <p style="color:var(--muted);font-size:12.5px;margin:0">Forecast trends with AI and surface anomalies before they affect the business.</p>
+        </div>
+      </div>
+
+      <div class="section-title">Recent dashboards</div>
+      <div id="recentWrap" class="grid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="empty card" style="grid-column:1/4">
+          <div class="ei"><svg class="ic" style="width:46px;height:46px"><use href="#i-chart"/></svg></div>
+          <h2>No dashboards yet</h2>
+          <p>Select <b>Add Files / Data</b> in the menu to import your data and generate your first dashboard.</p>
+          <button class="btn primary" style="margin-top:14px" onclick="openWizard()"><svg class="ic sm"><use href="#i-plus"/></svg> Get started</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section class="view" id="view-dashboard">
+      <div class="page-head">
+        <div>
+          <div class="crumbs">Workspace / Dashboards / <b id="dashCrumb">—</b></div>
+          <h1 id="dashTitle">Dashboard</h1>
+          <p id="dashSub">Generated from your imported data.</p>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button class="btn" onclick="toggleLive()" id="liveBtn"><svg class="ic sm"><use href="#i-play"/></svg> Go Live</button>
+          <button class="btn" onclick="publishDashboard()"><svg class="ic sm"><use href="#i-globe"/></svg> Publish</button>
+          <button class="btn accent" onclick="exportReport()"><svg class="ic sm"><use href="#i-export"/></svg> Export Report</button>
+        </div>
+      </div>
+
+      <div class="grid kpi-row" id="kpiRow"></div>
+
+      <div class="section-title">Visualizations</div>
+      <div class="viz-toolbar card" id="vizToolbar"></div>
+      <div class="grid w-grid" id="chartGrid"></div>
+
+      <div class="section-title">Data preview <span class="chip" id="rowChip">0 rows</span></div>
+      <div class="tbl-wrap"><table class="dt" id="liveTable"></table></div>
+
+      <!-- PROMPT BAR (compact, floating) -->
+      <div class="promptbar">
+        <div class="pb-answer" id="pbAnswer"></div>
+        <div class="pb-input">
+          <span class="pb-icon"><svg class="ic sm"><use href="#i-ai"/></svg></span>
+          <input id="pbInput" placeholder="Ask your dashboard… e.g. which region had the highest revenue?" onkeydown="if(event.key==='Enter')askPrompt()" />
+          <button class="pb-toggle" title="Suggestions" onclick="document.getElementById('pbSuggest').classList.toggle('show')"><svg class="ic sm"><use href="#i-spark"/></svg></button>
+          <button class="pb-send" onclick="askPrompt()"><span id="pbSendTxt">Ask</span></button>
+        </div>
+        <div class="pb-suggest" id="pbSuggest"></div>
+      </div>
+    </section>
+
+    <!-- COMPARISON -->
+    <section class="view" id="view-comparison">
+      <div class="page-head"><div>
+        <div class="crumbs">Workspace / <b>Comparison</b></div>
+        <h1>Comparative Analysis</h1>
+        <p>Compare two datasets side by side on a shared metric — see totals, deltas, and an overlaid breakdown.</p>
+      </div></div>
+
+      <div class="promptbar inline">
+        <div class="pb-answer" id="ansComparison"></div>
+        <div class="pb-input"><span class="pb-icon"><svg class="ic sm"><use href="#i-ai"/></svg></span>
+          <input id="barComparison" placeholder="Ask to compare… e.g. “compare the two datasets on units sold”" onkeydown="if(event.key==='Enter')askComparisonBar()">
+          <button class="pb-send" onclick="askComparisonBar()">Ask</button></div>
+      </div>
+
+      <div id="cmpEmpty" class="empty card hidden">
+        <div class="ei"><svg class="ic" style="width:46px;height:46px"><use href="#i-grid"/></svg></div>
+        <h2>Need at least two datasets</h2>
+        <p>Import another dataset to run a comparison. Every dataset you import is stored automatically.</p>
+        <button class="btn primary" style="margin-top:14px" onclick="openWizard()"><svg class="ic sm"><use href="#i-plus"/></svg> Import data</button>
+      </div>
+
+      <div id="cmpContent" class="hidden">
+        <div class="cmp-controls card">
+          <label class="fld" style="margin:0;min-width:200px"><span>Dataset A</span><select class="inp" id="cmpA"></select></label>
+          <label class="fld" style="margin:0;min-width:200px"><span>Dataset B</span><select class="inp" id="cmpB"></select></label>
+          <label class="fld" style="margin:0;min-width:170px"><span>Metric</span><select class="inp" id="cmpMetric"></select></label>
+          <button class="btn primary" onclick="runComparison()"><svg class="ic sm"><use href="#i-grid"/></svg> Compare</button>
+        </div>
+        <div class="cmp-delta" id="cmpDelta"></div>
+        <div class="grid" style="grid-template-columns:1fr 1fr">
+          <div class="card chart-card"><div class="chart-head"><div><h3>Overlaid breakdown</h3><div class="sub" id="cmpSub">A vs B by category</div></div></div><div class="chart-box" style="height:300px"><canvas id="cmpChart"></canvas></div></div>
+          <div class="card chart-card"><div class="chart-head"><h3>Totals</h3></div><div class="chart-box" style="height:300px"><canvas id="cmpTotalChart"></canvas></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHAT-IF -->
+    <section class="view" id="view-whatif">
+      <div class="page-head"><div>
+        <div class="crumbs">Workspace / <b>What-If Analysis</b></div>
+        <h1>What-If Analysis</h1>
+        <p>Model scenarios by adjusting the drivers in your data. Impact on the target is projected using elasticities computed from real correlations in your dataset — not guesses.</p>
+      </div></div>
+
+      <div class="promptbar inline">
+        <div class="pb-answer" id="ansWhatif"></div>
+        <div class="pb-input"><span class="pb-icon"><svg class="ic sm"><use href="#i-ai"/></svg></span>
+          <input id="barWhatif" placeholder="Describe a scenario… e.g. “increase units sold by 20% and reduce churn rate by 10%”" onkeydown="if(event.key==='Enter')askWhatIfBar()">
+          <button class="pb-send" onclick="askWhatIfBar()">Run</button></div>
+      </div>
+
+      <div id="wifEmpty" class="empty card hidden">
+        <div class="ei"><svg class="ic" style="width:46px;height:46px"><use href="#i-target"/></svg></div>
+        <h2>No dataset loaded</h2>
+        <p>Import data first, then model what-if scenarios on it.</p>
+        <button class="btn primary" style="margin-top:14px" onclick="openWizard()"><svg class="ic sm"><use href="#i-plus"/></svg> Import data</button>
+      </div>
+
+      <div id="wifContent" class="hidden">
+        <div class="cmp-controls card">
+          <label class="fld" style="margin:0;min-width:230px"><span>Target metric (outcome)</span><select class="inp" id="wifTarget" onchange="buildLevers()"></select></label>
+          <div>
+            <span style="display:block;color:var(--muted);font-size:12px;font-weight:500;margin-bottom:6px">Scenario preset</span>
+            <div class="pill-toggle">
+              <button onclick="wifPreset('pessimistic',this)">Pessimistic</button>
+              <button class="on" onclick="wifPreset('base',this)">Base</button>
+              <button onclick="wifPreset('optimistic',this)">Optimistic</button>
+            </div>
+          </div>
+          <button class="btn" onclick="wifReset()">Reset</button>
+        </div>
+
+        <div class="grid" style="grid-template-columns:1.1fr .9fr;align-items:start;gap:16px">
+          <div class="card">
+            <div class="chart-head"><div><h3>Scenario drivers</h3><div class="sub">Adjust each driver · elasticity (r) is measured from your data</div></div></div>
+            <div id="wifLevers"></div>
+          </div>
+          <div class="card">
+            <div class="chart-head"><div><h3>Projected outcome</h3><div class="sub" id="wifSub">Baseline vs scenario</div></div></div>
+            <div class="wif-out" id="wifOut"></div>
+            <div class="chart-box" style="height:210px;margin-top:14px"><canvas id="wifChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="section-title">Driver contributions to change</div>
+        <div class="card" style="padding:8px 18px"><div id="wifContrib"></div></div>
+      </div>
+    </section>
+
+    <!-- PREDICTIVE -->
+    <section class="view" id="view-predictive">
+      <div class="page-head">
+        <div>
+          <div class="crumbs">Workspace / <b>Predictive Analysis</b></div>
+          <h1>Predictive Analysis</h1>
+          <p>Forecast future values, detect anomalies, and run what-if scenarios on your dataset with Claude-generated commentary.</p>
+        </div>
+      </div>
+
+      <div class="promptbar inline">
+        <div class="pb-answer" id="ansPredictive"></div>
+        <div class="pb-input"><span class="pb-icon"><svg class="ic sm"><use href="#i-ai"/></svg></span>
+          <input id="barPredictive" placeholder="Ask to forecast… e.g. “forecast revenue for the next 12 periods using Holt”" onkeydown="if(event.key==='Enter')askPredictiveBar()">
+          <button class="pb-send" onclick="askPredictiveBar()">Ask</button></div>
+      </div>
+
+      <div id="predEmpty" class="empty card">
+        <div class="ei"><svg class="ic" style="width:46px;height:46px"><use href="#i-predict"/></svg></div>
+        <h2>No dataset loaded</h2>
+        <p>Import data first, then return here to forecast trends.</p>
+        <button class="btn primary" style="margin-top:14px" onclick="openWizard()"><svg class="ic sm"><use href="#i-plus"/></svg> Import data</button>
+      </div>
+
+      <div id="predContent" class="hidden">
+        <div class="pred-controls card">
+          <label class="fld" style="margin:0;min-width:200px"><span>Metric to forecast</span>
+            <select class="inp" id="predMetric"></select></label>
+          <label class="fld" style="margin:0;min-width:160px"><span>Forecast horizon</span>
+            <select class="inp" id="predHorizon">
+              <option value="3">Next 3 periods</option>
+              <option value="6" selected>Next 6 periods</option>
+              <option value="12">Next 12 periods</option>
+            </select></label>
+          <div>
+            <span style="display:block;color:var(--muted);font-size:12px;font-weight:500;margin-bottom:6px">Model</span>
+            <div class="pill-toggle">
+              <button class="on" onclick="setPredModel(this,'linear')">Linear</button>
+              <button onclick="setPredModel(this,'holt')">Holt trend</button>
+              <button onclick="setPredModel(this,'ai')">AI (Claude)</button>
+            </div>
+          </div>
+          <button class="btn primary" onclick="runForecast()"><svg class="ic sm"><use href="#i-bolt"/></svg> Run forecast</button>
+        </div>
+
+        <div class="card chart-card" style="margin-top:16px">
+          <div class="chart-head"><div><h3>Forecast</h3><div class="sub" id="forecastSub">History and projected values with confidence band</div></div>
+            <span class="chip live">Forecast</span></div>
+          <div class="chart-box" style="height:320px"><canvas id="forecastChart"></canvas></div>
+        </div>
+
+        <div class="section-title">AI insights</div>
+        <div id="predInsights"></div>
+      </div>
+    </section>
+
+    <!-- CFO / EXECUTIVE DASHBOARD -->
+    <section class="view" id="view-cfo">
+      <div class="page-head"><div>
+        <div class="crumbs">Workspace / <b>CFO Dashboard</b></div>
+        <h1>CFO &amp; Executive Dashboard</h1>
+        <p>Executive summary, 3-year performance, customer-churn prediction, fraud monitoring, and anomaly detection — computed from your live dataset.</p>
+      </div>
+      <div style="display:flex;gap:10px"><button class="btn" onclick="initCFO()"><svg class="ic sm"><use href="#i-bolt"/></svg> Refresh</button><button class="btn accent" onclick="exportReport()"><svg class="ic sm"><use href="#i-export"/></svg> Export</button></div></div>
+
+      <div id="cfoEmpty" class="empty card hidden">
+        <div class="ei"><svg class="ic" style="width:46px;height:46px"><use href="#i-trend-up"/></svg></div>
+        <h2>No dataset loaded</h2>
+        <p>Import financial data first, then view the executive dashboard.</p>
+        <button class="btn primary" style="margin-top:14px" onclick="openWizard()"><svg class="ic sm"><use href="#i-plus"/></svg> Import data</button>
+      </div>
+
+      <div id="cfoContent" class="hidden">
+        <div class="promptbar inline">
+          <div class="pb-answer" id="ansCfo"></div>
+          <div class="pb-input"><span class="pb-icon"><svg class="ic sm"><use href="#i-ai"/></svg></span>
+            <input id="barCfo" placeholder="Ask the CFO desk… e.g. “summarize performance”, “any fraud risk?”, “churn outlook”" onkeydown="if(event.key==='Enter')askCFO()">
+            <button class="pb-send" onclick="askCFO()">Ask</button></div>
+        </div>
+
+        <!-- Executive summary -->
+        <div class="card" style="margin-bottom:16px">
+          <div class="ph"><div class="t"><div class="pi"><svg class="ic sm"><use href="#i-spark"/></svg></div><div><h3>Executive Summary</h3><div class="sub" id="cfoSumSub">AI-generated from your data</div></div></div></div>
+          <div id="cfoSummary" style="font-size:13.5px;line-height:1.65;color:var(--txt)"></div>
+        </div>
+
+        <div class="grid kpi-row" id="cfoKpis" style="margin-bottom:16px"></div>
+
+        <!-- 3-year performance + churn -->
+        <div class="grid" style="grid-template-columns:1.3fr .7fr;gap:16px;align-items:start">
+          <div class="card chart-card"><div class="ph"><div class="t"><div class="pi"><svg class="ic sm"><use href="#i-bar"/></svg></div><div><h3>3-Year Performance</h3><div class="sub" id="cfo3ySub">Year-over-year by metric</div></div></div></div>
+            <div class="chart-box" style="height:300px"><canvas id="cfo3yChart"></canvas></div></div>
+          <div class="card"><div class="ph"><div class="t"><div class="pi"><svg class="ic sm"><use href="#i-predict"/></svg></div><div><h3>Churn Prediction</h3><div class="sub" id="cfoChurnSub">Next-period outlook</div></div></div></div>
+            <div id="cfoChurn"></div>
+            <div class="chart-box" style="height:150px;margin-top:8px"><canvas id="cfoChurnChart"></canvas></div></div>
+        </div>
+
+        <!-- anomaly detection -->
+        <div class="card chart-card" style="margin-top:16px"><div class="ph"><div class="t"><div class="pi" style="color:var(--warn)"><svg class="ic sm"><use href="#i-warn"/></svg></div><div><h3>Anomaly Detection</h3><div class="sub" id="cfoAnomSub">Statistical outliers flagged on the series</div></div></div><span class="chip" id="cfoAnomChip">0 anomalies</span></div>
+          <div class="chart-box" style="height:280px"><canvas id="cfoAnomChart"></canvas></div></div>
+
+        <!-- fraud monitoring -->
+        <div class="card" style="margin-top:16px"><div class="ph"><div class="t"><div class="pi" style="color:var(--danger)"><svg class="ic sm"><use href="#i-warn"/></svg></div><div><h3>Fraud Monitoring</h3><div class="sub" id="cfoFraudSub">Transaction-level outlier screening</div></div></div><span class="status no" id="cfoFraudChip"><span class="dot"></span>scanning…</span></div>
+          <div id="cfoFraud"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI ANALYSIS -->
+    <section class="view" id="view-insights">
+      <div class="page-head"><div>
+        <div class="crumbs">Workspace / <b>AI Analysis</b></div>
+        <h1>AI Analysis</h1>
+        <p>Automated root-cause, correlation, trend, and recommendation analysis — every statement is computed from your dataset, not invented.</p>
+      </div>
+      <button class="btn primary" onclick="generateInsights()"><svg class="ic sm"><use href="#i-spark"/></svg> Regenerate</button></div>
+
+      <div id="insEmpty" class="empty card hidden">
+        <div class="ei"><svg class="ic" style="width:46px;height:46px"><use href="#i-ai"/></svg></div>
+        <h2>No dataset loaded</h2>
+        <p>Import data first, then generate AI analysis on it.</p>
+        <button class="btn primary" style="margin-top:14px" onclick="openWizard()"><svg class="ic sm"><use href="#i-plus"/></svg> Import data</button>
+      </div>
+
+      <div id="insContent" class="hidden">
+        <div class="promptbar inline">
+          <div class="pb-answer" id="ansIns"></div>
+          <div class="pb-input"><span class="pb-icon"><svg class="ic sm"><use href="#i-ai"/></svg></span>
+            <input id="barIns" placeholder="Ask for analysis… e.g. “what's the root cause?”, “show correlations”, “recommendations”" onkeydown="if(event.key==='Enter')askInsights()">
+            <button class="pb-send" onclick="askInsights()">Ask</button></div>
+        </div>
+        <div class="grid" style="grid-template-columns:1fr 1fr;gap:16px;align-items:start">
+          <div class="card"><div class="ph"><div class="t"><div class="pi"><svg class="ic sm"><use href="#i-target"/></svg></div><div><h3>Root Cause Analysis</h3><div class="sub" id="insSub">—</div></div></div></div><div id="insRoot" style="font-size:13.5px;line-height:1.6"></div></div>
+          <div class="card"><div class="ph"><div class="t"><div class="pi"><svg class="ic sm"><use href="#i-grid"/></svg></div><div><h3>Correlation Analysis</h3><div class="sub">Pearson r across measures</div></div></div></div><div id="insCorr" style="font-size:13.5px;line-height:1.6"></div></div>
+          <div class="card"><div class="ph"><div class="t"><div class="pi"><svg class="ic sm"><use href="#i-trend-up"/></svg></div><div><h3>Trend Explanation</h3><div class="sub">Series dynamics</div></div></div></div><div id="insTrend" style="font-size:13.5px;line-height:1.6"></div></div>
+          <div class="card"><div class="ph"><div class="t"><div class="pi"><svg class="ic sm"><use href="#i-bolt"/></svg></div><div><h3>Business Recommendations</h3><div class="sub">Prioritised actions</div></div></div></div><div id="insRec" style="font-size:13.5px;line-height:1.6"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CREATE WITH AI (prompt-based dashboard builder) -->
+    <section class="view" id="view-builder">
+      <div class="page-head"><div>
+        <div class="crumbs">Workspace / <b>Create with AI</b></div>
+        <h1>Create with AI</h1>
+        <p>Describe the dashboard you want in plain English — the AI reads your data and builds it, choosing charts, metrics and dimensions from your words.</p>
+      </div></div>
+
+      <div id="builderEmpty" class="empty card hidden">
+        <div class="ei"><svg class="ic" style="width:46px;height:46px"><use href="#i-spark"/></svg></div>
+        <h2>No dataset loaded</h2>
+        <p>Import data first, then describe the dashboard you want to create.</p>
+        <button class="btn primary" style="margin-top:14px" onclick="openWizard()"><svg class="ic sm"><use href="#i-plus"/></svg> Import data</button>
+      </div>
+
+      <div id="builderContent" class="hidden">
+        <div class="promptbar inline accent" style="margin-bottom:12px">
+          <div class="pb-input"><span class="pb-icon"><svg class="ic sm"><use href="#i-ai"/></svg></span>
+            <input id="barBuilder" placeholder="e.g. “Show revenue by region as a bar chart, a line of the revenue trend, and a pie of revenue share”" onkeydown="if(event.key==='Enter')promptBuild()">
+            <button class="pb-send" onclick="promptBuild()">Build</button></div>
+        </div>
+        <div class="vt-group" style="margin-bottom:16px" id="builderExamples"></div>
+        <div id="builderInterp"></div>
+        <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px" id="builderGrid"></div>
+      </div>
+    </section>
+
+    <!-- ACCESS CONTROL (RBAC) -->
+    <section class="view" id="view-rbac">
+      <div class="page-head"><div>
+        <div class="crumbs">Access / <b>Access Control (RBAC)</b></div>
+        <h1>Role-Based Access Control</h1>
+        <p>Share dashboards securely. Access is governed by roles — Admins manage everything, Editors can edit &amp; share, Viewers can only view. Every share grants a specific role.</p>
+      </div>
+      <button class="btn primary" onclick="shareCurrent()"><svg class="ic sm"><use href="#i-up"/></svg> Share current dashboard</button></div>
+
+      <div id="rbacMe" style="margin-bottom:16px"></div>
+
+      <div class="two-col">
+        <div class="card"><div class="ph"><div class="t"><div class="pi"><svg class="ic sm"><use href="#i-target"/></svg></div><div><h3>Roles &amp; permissions</h3><div class="sub">What each role can do</div></div></div></div><div id="rbacMatrix"></div></div>
+        <div class="card"><div class="ph"><div class="t"><div class="pi"><svg class="ic sm"><use href="#i-user"/></svg></div><div><h3>Team members</h3><div class="sub" id="rbacMembersSub">Assign a role to each person</div></div></div></div><div id="rbacMembers"></div></div>
+      </div>
+
+      <div class="section-title">Dashboard access</div>
+      <div class="card"><div id="rbacShares"></div></div>
+    </section>
+
+    <!-- AI PRESENTATION GENERATOR -->
+    <section class="view" id="view-reports">
+      <div class="page-head"><div>
+        <div class="crumbs">Workspace / <b>AI Reports</b></div>
+        <h1>AI Presentation Generator</h1>
+        <p>Turn the current dashboard into a polished deliverable automatically — a PowerPoint deck or a written report, generated from your data with one click.</p>
+      </div></div>
+
+      <div id="reportsEmpty" class="empty card hidden">
+        <div class="ei"><svg class="ic" style="width:46px;height:46px"><use href="#i-export"/></svg></div>
+        <h2>No dataset loaded</h2>
+        <p>Create or open a dashboard first, then generate a presentation or report.</p>
+        <button class="btn primary" style="margin-top:14px" onclick="openWizard()"><svg class="ic sm"><use href="#i-plus"/></svg> Import data</button>
+      </div>
+
+      <div id="reportsContent" class="hidden">
+        <div class="grid" style="grid-template-columns:repeat(2,1fr);gap:16px">
+          <div class="card report-card hover" onclick="genPPTX()"><div class="ri"><svg class="ic"><use href="#i-grid"/></svg></div><div><h3>PowerPoint Deck (.pptx)</h3><p>A ready-to-present slide deck — title, executive summary, KPIs, charts, insights and recommendations. Downloads a real .pptx file.</p></div></div>
+          <div class="card report-card hover" onclick="genReport('board')"><div class="ri"><svg class="ic"><use href="#i-target"/></svg></div><div><h3>Board Report</h3><p>Governance-focused: performance summary, key risks (anomalies &amp; fraud), and decisions/recommendations.</p></div></div>
+          <div class="card report-card hover" onclick="genReport('investor')"><div class="ri"><svg class="ic"><use href="#i-trend-up"/></svg></div><div><h3>Investor Report</h3><p>Growth narrative: revenue, key metrics, drivers, forecast and outlook.</p></div></div>
+          <div class="card report-card hover" onclick="genReport('quarterly')"><div class="ri"><svg class="ic"><use href="#i-chart"/></svg></div><div><h3>Quarterly Report</h3><p>Period performance: trend, highlights, segment breakdown and next-period focus.</p></div></div>
+          <div class="card report-card hover" onclick="genReport('annual')"><div class="ri"><svg class="ic"><use href="#i-predict"/></svg></div><div><h3>Annual Report</h3><p>Full-year view: totals, year-over-year, achievements and strategic priorities.</p></div></div>
+          <div class="card report-card hover" onclick="exportReport()"><div class="ri"><svg class="ic"><use href="#i-file"/></svg></div><div><h3>Analysis Report</h3><p>The detailed data-analysis report (print or download as HTML).</p></div></div>
+        </div>
+        <div id="reportsOut" style="margin-top:16px"></div>
+      </div>
+    </section>
+
+    <!-- DATA LINEAGE EXPLORER -->
+    <section class="view" id="view-lineage">
+      <div class="page-head"><div>
+        <div class="crumbs">Workspace / <b>Data Lineage</b></div>
+        <h1>AI Data Lineage Explorer</h1>
+        <p>Trace exactly how a metric was produced — from source through ETL, transformation and the warehouse to the dashboard KPI.</p>
+      </div></div>
+      <div id="linEmpty" class="empty card hidden">
+        <div class="ei"><svg class="ic" style="width:46px;height:46px"><use href="#i-source"/></svg></div>
+        <h2>No dataset loaded</h2><p>Import data first, then trace a metric's lineage.</p>
+        <button class="btn primary" style="margin-top:14px" onclick="openWizard()"><svg class="ic sm"><use href="#i-plus"/></svg> Import data</button>
+      </div>
+      <div id="linContent" class="hidden">
+        <div class="cmp-controls card" style="margin-bottom:16px">
+          <label class="fld" style="margin:0;min-width:230px"><span>Metric to trace</span><select class="inp" id="linMetric" onchange="renderLineage()"></select></label>
+        </div>
+        <div class="card" style="margin-bottom:16px"><div class="lin-flow" id="linFlow"></div></div>
+        <div id="linDetail"></div>
+      </div>
+    </section>
+
+    <!-- AUTONOMOUS BUSINESS MODE -->
+    <section class="view" id="view-auto">
+      <div class="page-head"><div>
+        <div class="crumbs">Autonomous / <b>Autonomous Mode</b></div>
+        <h1>Autonomous Business Mode</h1>
+        <p>Within configurable guardrails, the AI monitors events, detects anomalies, proposes actions, auto-runs low-risk workflows, escalates high-risk decisions to humans, and learns from your approvals.</p>
+      </div>
+      <button class="btn primary" id="autoToggleBtn" onclick="toggleAuto()"><svg class="ic sm"><use href="#i-play"/></svg> Enable autonomous</button></div>
+
+      <div id="autoEmpty" class="empty card hidden">
+        <div class="ei"><svg class="ic" style="width:46px;height:46px"><use href="#i-bolt"/></svg></div>
+        <h2>No dataset loaded</h2><p>Import data first so the AI has events to monitor.</p>
+        <button class="btn primary" style="margin-top:14px" onclick="openWizard()"><svg class="ic sm"><use href="#i-plus"/></svg> Import data</button>
+      </div>
+
+      <div id="autoContent" class="hidden">
+        <div class="card" style="margin-bottom:16px">
+          <div class="ph"><div class="t"><div class="pi"><svg class="ic sm"><use href="#i-settings"/></svg></div><div><h3>Guardrails</h3><div class="sub">Configure what the AI may do on its own</div></div></div><span class="status no" id="autoStatus"><span class="dot off"></span>standby</span></div>
+          <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:18px">
+            <div><div class="vt-label">Anomaly sensitivity: <b id="autoSensV">2.0σ</b></div><input type="range" class="wif" min="15" max="30" value="20" style="width:100%;margin-top:8px" oninput="autoSens(this.value)"></div>
+            <div><div class="vt-label">Auto-execute up to</div><div class="pill-toggle" style="margin-top:8px"><button onclick="autoSetLevel('off',this)">Off</button><button class="on" onclick="autoSetLevel('low',this)">Low risk</button><button onclick="autoSetLevel('med',this)">Low + Med</button></div></div>
+            <div><div class="vt-label">Max auto-actions / hour: <b id="autoMaxV">5</b></div><input type="range" class="wif" min="1" max="20" value="5" style="width:100%;margin-top:8px" oninput="document.getElementById('autoMaxV').textContent=this.value;AUTO.maxPerHour=+this.value"></div>
+          </div>
+          <p style="font-size:11.5px;color:var(--muted2);margin-top:14px">High-risk decisions always require human approval — this guardrail cannot be disabled.</p>
+        </div>
+
+        <div class="grid kpi-row" id="autoKpis" style="margin-bottom:16px"></div>
+
+        <div class="two-col">
+          <div class="card"><div class="ph"><div class="t"><div class="pi"><svg class="ic sm"><use href="#i-ai"/></svg></div><div><h3>Live monitoring</h3><div class="sub">Continuous event stream</div></div></div><span class="chip" id="autoLiveChip">paused</span></div><div class="auto-feed" id="autoFeed"></div></div>
+          <div class="card"><div class="ph"><div class="t"><div class="pi"><svg class="ic sm"><use href="#i-target"/></svg></div><div><h3>Action queue</h3><div class="sub">Proposed actions awaiting decision</div></div></div><button class="btn" style="padding:6px 12px" onclick="scanNow()">Scan now</button></div><div id="autoQueue"></div></div>
+        </div>
+
+        <div class="section-title">Execution &amp; learning log</div>
+        <div class="card"><div id="autoLog"></div></div>
+      </div>
+    </section>
+
+    <!-- DATA SOURCES -->
+    <section class="view" id="view-sources">
+      <div class="page-head"><div>
+        <div class="crumbs">Data / <b>Data Sources</b></div>
+        <h1>Data Sources</h1>
+        <p>Pull data from files and many databases at once. Everything is cleaned and stored in PostgreSQL before it reaches a dashboard.</p>
+      </div><button class="btn primary" onclick="openWizard()"><svg class="ic sm"><use href="#i-plus"/></svg> Add source</button></div>
+      <div class="grid" style="grid-template-columns:repeat(2,1fr)" id="sourcesList"></div>
+    </section>
+
+    <!-- INTEGRATIONS -->
+    <section class="view" id="view-connections">
+      <div class="page-head"><div>
+        <div class="crumbs">Data / <b>Integrations</b></div>
+        <h1>Integrations</h1>
+        <p>Backend services that power the platform. Connect once and reuse across every dashboard.</p>
+      </div></div>
+      <div class="grid" style="grid-template-columns:repeat(2,1fr)" id="connGrid"></div>
+    </section>
+
+    <!-- JIRA -->
+    <section class="view" id="view-jira">
+      <div class="page-head"><div>
+        <div class="crumbs">Data / <b>Jira (MCP)</b></div>
+        <h1>Jira via MCP</h1>
+        <p>Pull issues into your dashboard and push AI-generated insights back as Jira tickets through the Model Context Protocol bridge.</p>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn" onclick="jiraPull()"><svg class="ic sm"><use href="#i-down"/></svg> Pull issues</button>
+        <button class="btn accent" onclick="jiraPush()"><svg class="ic sm"><use href="#i-up"/></svg> Push insight as ticket</button>
+      </div></div>
+
+      <div class="promptbar inline accent">
+        <div class="pb-input"><span class="pb-icon"><svg class="ic sm"><use href="#i-ai"/></svg></span>
+          <input id="barJira" placeholder="Ask Jira AI… “will we finish the sprint?”, “what are the blockers?”, “critical tickets”, or “raise: APAC latency bug”" onkeydown="if(event.key==='Enter')askJiraAI()">
+          <button class="pb-send" onclick="askJiraAI()">Ask</button></div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px">
+        <div class="ph"><div class="t"><div class="pi"><svg class="ic sm"><use href="#i-spark"/></svg></div><div><h3>Jira AI · Sprint Intelligence</h3><div class="sub" id="jiraAiSub">Loading sprint…</div></div></div></div>
+        <div class="vt-group" style="margin-bottom:16px;gap:8px">
+          <button class="vt-chip" onclick="sprintRisks()"><svg class="ic sm"><use href="#i-warn"/></svg> Sprint risks</button>
+          <button class="vt-chip" onclick="sprintCompletion()"><svg class="ic sm"><use href="#i-predict"/></svg> Predict completion</button>
+          <button class="vt-chip" onclick="analyzeBlockers()">Blockers</button>
+          <button class="vt-chip" onclick="releaseSummary()">Release summary</button>
+          <button class="vt-chip" onclick="delayRootCause()">Delay root causes</button>
+          <button class="vt-chip" onclick="resourceAllocation()">Resource allocation</button>
+          <button class="vt-chip" onclick="criticalTickets()">Critical tickets</button>
+          <button class="vt-chip" onclick="devProductivity()">Dev productivity</button>
+          <button class="vt-chip" onclick="execReport()">Exec project report</button>
+        </div>
+        <div id="jiraAiOut" style="font-size:13.5px;line-height:1.6"></div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="chart-head"><div><h3>Synced issues</h3><div class="sub">Project: NEXUS · via mcp-atlassian</div></div><span class="chip" id="jiraCount">0 issues</span></div>
+          <div id="jiraList"></div>
+        </div>
+        <div class="card">
+          <div class="chart-head"><h3>MCP bridge</h3></div>
+          <div class="conn" style="margin-bottom:12px"><div class="ci"><svg class="ic"><use href="#i-jira"/></svg></div>
+            <div class="cinfo"><b>mcp-atlassian</b><div>stdio · jira-cloud</div></div>
+            <span class="status ok"><span class="dot"></span>connected</span></div>
+          <div style="font-size:12.5px;color:var(--muted);line-height:1.8">
+            <b style="color:var(--txt)">Available MCP tools</b><br>
+            <code class="k">jira.search_issues</code><br>
+            <code class="k">jira.create_issue</code><br>
+            <code class="k">jira.update_issue</code><br>
+            <code class="k">jira.add_comment</code>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="view" id="view-settings">
+      <div class="page-head"><div>
+        <div class="crumbs">System / <b>Settings</b></div>
+        <h1>Settings</h1>
+        <p>Configure the AI engine, database, and integrations.</p>
+      </div></div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="chart-head"><h3>AI Engine (Claude API)</h3></div>
+          <label class="fld"><span>Claude model</span>
+            <select class="inp" id="modelSelect" onchange="changeModel()">
+              <option value="claude-opus-5-5">Claude Opus 5.5 — most capable (default)</option>
+              <option value="claude-sonnet-5-5">Claude Sonnet 5.5 — fast, balanced</option>
+              <option value="claude-haiku-5-5">Claude Haiku 5.5 — fastest, lowest cost</option>
+            </select></label>
+          <label class="fld"><span>Reasoning effort</span>
+            <select class="inp" id="effortSelect" onchange="setEffort(this.value)">
+              <option value="">Server default</option>
+              <option value="low">Low — quickest answers</option>
+              <option value="medium">Medium — balanced</option>
+              <option value="high">High — deeper analysis</option>
+            </select></label>
+          <label class="fld"><span>API endpoint</span>
+            <input class="inp" id="aiEndpoint" value="/api/v1/ai" readonly></label>
+          <p style="color:var(--muted);font-size:12px;margin:2px 0 12px;line-height:1.5">The Anthropic API key is configured on the server (<code>ANTHROPIC_API_KEY</code>) and never reaches the browser. Answers are grounded: Claude queries your dataset through server-side tools and only reports computed figures.</p>
+          <div id="aiStatusBox" style="font-size:12.5px;color:var(--muted);margin-bottom:10px"></div>
+          <button class="btn" onclick="testClaude()">Test connection</button>
+        </div>
+
+        <div class="card">
+          <div class="chart-head"><h3>PostgreSQL</h3></div>
+          <label class="fld"><span>Host</span><input class="inp" value="localhost"></label>
+          <div class="map-row" style="margin-top:0">
+            <label class="fld"><span>Port</span><input class="inp" value="5432"></label>
+            <label class="fld"><span>Database</span><input class="inp" value="nexusbi"></label>
+            <label class="fld"><span>User</span><input class="inp" value="nexus"></label>
+          </div>
+          <label class="fld"><span>Password</span><input class="inp" type="password" value="placeholder"></label>
+          <button class="btn" onclick="toast('PostgreSQL connection OK — 12 tables')">Test connection</button>
+        </div>
+      </div>
+
+      <div class="two-col" style="margin-top:16px">
+        <div class="card">
+          <div class="chart-head"><h3>Grafana</h3></div>
+          <label class="fld"><span>Grafana URL</span><input class="inp" value="http://localhost:3000" id="grafanaUrl"></label>
+          <label class="fld"><span>API token</span><input class="inp" type="password" value="placeholder-token"></label>
+          <label class="fld"><span>Dashboard UID (Terraform-managed)</span><input class="inp" value="ascode" id="grafanaUid"></label>
+          <button class="btn" onclick="toast('Grafana reachable — provisioning via Terraform')">Test connection</button>
+        </div>
+        <div class="card">
+          <div class="chart-head"><h3>Jira MCP</h3></div>
+          <label class="fld"><span>Jira base URL</span><input class="inp" value="https://nexus.atlassian.net"></label>
+          <label class="fld"><span>MCP server command</span><input class="inp" value="uvx mcp-atlassian"></label>
+          <label class="fld"><span>Project key</span><input class="inp" value="NEXUS"></label>
+          <button class="btn" onclick="toast('MCP bridge online — 4 tools exposed')">Test MCP bridge</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ===================== IMPORT / CREATE WIZARD ===================== -->
+<div class="overlay" id="wizard">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="wizTitle">Create a Dashboard</h2>
+      <button class="x" onclick="closeWizard()"><svg class="ic sm" style="stroke-width:2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="steps">
+        <div class="step active" data-step="1" data-n="1">Source</div>
+        <div class="step" data-step="2" data-n="2">Import</div>
+        <div class="step" data-step="3" data-n="3">Clean</div>
+        <div class="step" data-step="4" data-n="4">Charts</div>
+        <div class="step" data-step="5" data-n="5">Build</div>
+      </div>
+
+      <!-- STEP 1 -->
+      <div class="wiz-step" data-s="1">
+        <p style="color:var(--muted);margin-top:0">Choose where your data comes from. You can pull from files and live databases.</p>
+        <div class="src-grid">
+          <div class="src" data-src="file" onclick="pickSource('file')"><div class="si"><svg class="ic"><use href="#i-file"/></svg></div><div class="sn">Upload Files</div><div class="sd">CSV · Excel · JSON · XML</div></div>
+          <div class="src" data-src="postgres" onclick="pickSource('postgres')"><div class="si"><svg class="ic"><use href="#i-db"/></svg></div><div class="sn">PostgreSQL</div><div class="sd">Live query</div></div>
+          <div class="src" data-src="mysql" onclick="pickSource('mysql')"><div class="si"><svg class="ic"><use href="#i-db"/></svg></div><div class="sn">MySQL</div><div class="sd">Live query</div></div>
+          <div class="src" data-src="bigquery" onclick="pickSource('bigquery')"><div class="si"><svg class="ic"><use href="#i-cloud"/></svg></div><div class="sn">BigQuery</div><div class="sd">Warehouse</div></div>
+          <div class="src" data-src="snowflake" onclick="pickSource('snowflake')"><div class="si"><svg class="ic"><use href="#i-cloud"/></svg></div><div class="sn">Snowflake</div><div class="sd">Warehouse</div></div>
+          <div class="src" data-src="api" onclick="pickSource('api')"><div class="si"><svg class="ic"><use href="#i-globe"/></svg></div><div class="sn">REST API</div><div class="sd">JSON endpoint</div></div>
+          <div class="src" data-src="jira" onclick="pickSource('jira')"><div class="si"><svg class="ic"><use href="#i-jira"/></svg></div><div class="sn">Jira (MCP)</div><div class="sd">Issues & sprints</div></div>
+          <div class="src" data-src="sheets" onclick="pickSource('sheets')"><div class="si"><svg class="ic"><use href="#i-sheet"/></svg></div><div class="sn">Google Sheets</div><div class="sd">Live sync</div></div>
+          <div class="src" data-src="sample" onclick="pickSource('sample')"><div class="si"><svg class="ic"><use href="#i-spark"/></svg></div><div class="sn">Sample Data</div><div class="sd">Try it now</div></div>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="wiz-step hidden" data-s="2">
+        <div id="importFile">
+          <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
+            <div class="dz-ic"><svg class="ic" style="width:36px;height:36px"><use href="#i-file"/></svg></div>
+            <h3>Drop your file here or click to browse</h3>
+            <p>CSV · TSV · PSV · TXT · JSON · JSONL/NDJSON · XML · Excel (.xlsx/.xls/.xlsm) · ODS — format auto-detected, up to 100 MB</p>
+          </div>
+          <input type="file" id="fileInput" class="hidden" accept=".csv,.tsv,.psv,.txt,.log,.dat,.json,.jsonl,.ndjson,.xml,.xlsx,.xls,.xlsm,.ods" onchange="handleFile(this.files[0])">
+          <div id="fileInfo" style="margin-top:14px"></div>
+        </div>
+        <div id="importDb" class="hidden">
+          <label class="fld"><span>Connection string</span><input class="inp" id="dbConn" placeholder="postgresql://user:pass@host:5432/dbname"></label>
+          <label class="fld"><span>Query (or table name)</span><textarea class="inp" id="dbQuery" rows="4" placeholder="SELECT * FROM sales WHERE created_at > now() - interval '90 days'"></textarea></label>
+          <button class="btn primary" onclick="runDbImport()"><svg class="ic sm"><use href="#i-bolt"/></svg> Run & preview</button>
+          <div id="dbInfo" style="margin-top:14px"></div>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="wiz-step hidden" data-s="3">
+        <p style="color:var(--muted);margin-top:0">The platform automatically profiled and cleaned your data, then stored it in PostgreSQL table <code class="k" id="storedTable">nexus.dataset_001</code>.</p>
+        <div class="clean-log" id="cleanLog"></div>
+        <div class="section-title" style="margin-top:18px">Cleaned preview <span class="chip" id="cleanRows">0 rows</span></div>
+        <div class="tbl-wrap"><table class="dt" id="cleanTable"></table></div>
+      </div>
+
+      <!-- STEP 4 -->
+      <div class="wiz-step hidden" data-s="4">
+        <p style="color:var(--muted);margin-top:0">Select the visualizations for your dashboard. AI suggested the best fits — the final choice is yours.</p>
+        <div class="chart-picker" id="chartPicker"></div>
+        <div class="card" style="margin-top:18px">
+          <b style="font-size:13px;font-weight:600">Field mapping</b>
+          <div class="map-row">
+            <label class="fld" style="margin:0"><span>Category (X)</span><select class="inp" id="mapX"></select></label>
+            <label class="fld" style="margin:0"><span>Value (Y)</span><select class="inp" id="mapY"></select></label>
+            <label class="fld" style="margin:0"><span>Group by</span><select class="inp" id="mapG"></select></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 5 -->
+      <div class="wiz-step hidden" data-s="5">
+        <div style="text-align:center;padding:28px 10px">
+          <div id="buildSpin" style="display:flex;justify-content:center;color:var(--brand2)"><svg class="ic" style="width:42px;height:42px"><use href="#i-settings"/></svg></div>
+          <h2 id="buildMsg" style="margin:16px 0 6px;font-weight:600">Building your dashboard…</h2>
+          <p style="color:var(--muted)" id="buildSub">Generating charts, wiring live data, and provisioning Grafana.</p>
+          <div class="clean-log" id="buildLog" style="text-align:left;max-width:520px;margin:20px auto 0"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-foot">
+      <button class="btn ghost" onclick="closeWizard()">Cancel</button>
+      <div style="display:flex;gap:10px">
+        <button class="btn" id="wizBack" onclick="wizBack()" style="display:none">Back</button>
+        <button class="btn primary" id="wizNext" onclick="wizNext()" disabled>Next</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== EXPORT REPORT MODAL ===================== -->
+<div class="overlay" id="reportModal">
+  <div class="modal" style="max-width:760px">
+    <div class="modal-head"><h2>Dashboard Analysis Report</h2><button class="x" onclick="closeReport()"><svg class="ic sm" style="stroke-width:2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="modal-body" id="reportBody"></div>
+    <div class="modal-foot">
+      <button class="btn ghost" onclick="closeReport()">Close</button>
+      <div style="display:flex;gap:10px">
+        <button class="btn" onclick="window.print()"><svg class="ic sm"><use href="#i-print"/></svg> Print</button>
+        <button class="btn primary" onclick="downloadReport()"><svg class="ic sm"><use href="#i-down"/></svg> Download HTML</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- WIDGET COPILOT (Ask AI on any chart) -->
+<div class="overlay" id="widgetAIModal">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-head"><h2 id="widgetAITitle">Ask AI</h2><button class="x" onclick="closeWidgetAI()"><svg class="ic sm" style="stroke-width:2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="modal-body">
+      <div class="promptbar inline accent" style="margin-bottom:12px">
+        <div class="pb-input"><span class="pb-icon"><svg class="ic sm"><use href="#i-ai"/></svg></span>
+          <input id="widgetAIInput" placeholder="Ask about this chart…" onkeydown="if(event.key==='Enter')widgetAsk()">
+          <button class="pb-send" onclick="widgetAsk()">Ask</button></div>
+      </div>
+      <div class="vt-group" id="widgetAISuggest" style="margin-bottom:12px"></div>
+      <div id="widgetAIAnswer" style="font-size:13.5px;line-height:1.65"></div>
+    </div>
+  </div>
+</div>
+
+<!-- INVITE USER (RBAC) -->
+<div class="overlay" id="inviteModal">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-head"><h2>Invite a user</h2><button class="x" onclick="closeInviteModal()"><svg class="ic sm" style="stroke-width:2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="modal-body">
+      <label class="fld"><span>Email address</span><input class="inp" id="inviteEmail" type="email" placeholder="name@company.com"></label>
+      <label class="fld"><span>Role</span>
+        <select class="inp" id="inviteRole" onchange="document.getElementById('inviteRoleHint').textContent=inviteRoleDesc(this.value)"><option>Viewer</option><option>Editor</option><option>Admin</option></select>
+        <div style="font-size:11.5px;color:var(--muted2);margin-top:6px" id="inviteRoleHint"></div></label>
+      <label class="fld"><span>Message (optional)</span><textarea class="inp" id="inviteMsg" rows="3" style="height:auto;padding:11px 13px;resize:vertical" placeholder="Add a personal note…"></textarea></label>
+      <p style="font-size:11.5px;color:var(--muted2)">Next you'll choose how to deliver it — your email app, Gmail, or copy the invitation.</p>
+    </div>
+    <div class="modal-foot"><button class="btn ghost" onclick="closeInviteModal()">Cancel</button>
+      <button class="btn primary" onclick="sendInviteFromModal()"><svg class="ic sm"><use href="#i-up"/></svg> Send invitation</button></div>
+  </div>
+</div>
+
+<!-- INVITATION READY (delivery options) -->
+<div class="overlay" id="mailPreviewModal">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-head"><h2>Invitation ready to send</h2><button class="x" onclick="closeMailPreview()"><svg class="ic sm" style="stroke-width:2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="modal-body">
+      <div style="font-size:12.5px;margin-bottom:4px"><span style="color:var(--muted2)">To:</span> <b id="mailTo"></b></div>
+      <div style="font-size:12.5px;margin-bottom:10px"><span style="color:var(--muted2)">Subject:</span> <b id="mailSubject"></b></div>
+      <label class="fld"><span>Message (editable before sending)</span>
+        <textarea class="inp" id="mailBody" rows="9" style="height:auto;padding:11px 13px;resize:vertical;font-size:12.5px;line-height:1.55"></textarea></label>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn primary" style="flex:1;min-width:150px" onclick="mailViaApp()"><svg class="ic sm"><use href="#i-up"/></svg> Open email app</button>
+        <button class="btn" style="flex:1;min-width:150px" onclick="mailViaGmail()"><svg class="ic sm"><use href="#i-globe"/></svg> Open in Gmail</button>
+        <button class="btn" style="flex:1;min-width:150px" onclick="mailCopy()"><svg class="ic sm"><use href="#i-file"/></svg> Copy invitation</button>
+      </div>
+      <p style="font-size:11px;color:var(--muted2);margin-top:10px">The member is already added with status <b>INVITED</b> — use Resend from the member list if you need this again.</p>
+    </div>
+    <div class="modal-foot"><span></span><button class="btn ghost" onclick="closeMailPreview()">Done</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span class="ti"><svg class="ic sm"><use href="#i-check"/></svg></span><span id="toastMsg"></span></div>
+
+<!-- application modules (classic scripts; order matters) -->
+<script src="assets/js/lib/api.js"></script>
+<script src="assets/js/core/state.js"></script>
+<script src="assets/js/core/nav.js"></script>
+<script src="assets/js/features/settings.js"></script>
+<script src="assets/js/features/wizard.js"></script>
+<script src="assets/js/features/prompt-bar.js"></script>
+<script src="assets/js/features/predictive.js"></script>
+<script src="assets/js/features/comparison.js"></script>
+<script src="assets/js/features/whatif.js"></script>
+<script src="assets/js/features/section-bars.js"></script>
+<script src="assets/js/features/publish.js"></script>
+<script src="assets/js/features/cfo.js"></script>
+<script src="assets/js/features/insights.js"></script>
+<script src="assets/js/features/jira-ai.js"></script>
+<script src="assets/js/features/digital-twin.js"></script>
+<script src="assets/js/features/builder.js"></script>
+<script src="assets/js/features/rbac.js"></script>
+<script src="assets/js/features/copilot.js"></script>
+<script src="assets/js/features/reports.js"></script>
+<script src="assets/js/features/lineage.js"></script>
+<script src="assets/js/features/autonomous.js"></script>
+<script src="assets/js/features/sources.js"></script>
+<script src="assets/js/features/export.js"></script>
+<script src="assets/js/dashboard/chart-engine.js"></script>
+<script src="assets/js/dashboard/editor.js"></script>
+<script src="assets/js/integration/persistence.js"></script>
+<script src="assets/js/ai/ai-layer.js"></script>
+<script src="assets/js/main.js"></script>
+</body>
+</html>
