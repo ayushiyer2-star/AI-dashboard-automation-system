@@ -1,0 +1,20 @@
+[project]
+name = "dashboard-automation-backend"
+version = "2.0.0"
+description = "Enterprise AI dashboard automation - FastAPI backend with a Claude AI layer"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+pythonpath = [".", "tests"]
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+# E501: prompts are long prose strings; B904: AI errors deliberately replace SDK exceptions
+ignore = ["B008", "E501", "B904", "B905"]
