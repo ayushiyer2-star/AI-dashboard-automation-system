@@ -26,7 +26,7 @@ function syncSelected() {
   STATE.widgetSig = dashSig();
 }
 function defaultKpis(d) {
-  return ceCols(d, 'num').slice(0, 4).map(c => ({ id: 'k' + Math.random().toString(36).slice(2, 8), col: c, agg: ceDefaultAgg(d, c), format: ceIsRate(d, c) && ceAgg(d.rows.map(r => r[d.columns.indexOf(c)]), 'max') <= 1 ? 'decimal' : 'auto' }));
+  return ceCols(d, 'num').slice(0, 5).map(c => ({ id: 'k' + Math.random().toString(36).slice(2, 8), col: c, agg: ceDefaultAgg(d, c), format: ceIsRate(d, c) && ceAgg(d.rows.map(r => r[d.columns.indexOf(c)]), 'max') <= 1 ? 'decimal' : 'auto' }));
 }
 /* Widgets follow the dashboard: regenerate when another flow (wizard, AI, builder) changed the selection. */
 function ensureWidgets() {
@@ -34,15 +34,31 @@ function ensureWidgets() {
   if (STATE.widgets && STATE.widgetsOwner === STATE.dashboard && STATE.widgetSig === dashSig()) return;
   const types = STATE.selectedCharts && STATE.selectedCharts.length ? STATE.selectedCharts : ['bar'];
   const m = STATE.map || {};
-  STATE.widgets = types.map(t => defaultWidget(d, t, m.x, m.y, m.g));
-  const n = STATE.widgets.length;
-  if (n === 1) STATE.widgets[0].span = 3;
-  else if (n % 3 === 2) STATE.widgets[0].span = 2;
-  else if (n % 3 === 1) { STATE.widgets[0].span = 2; STATE.widgets[n - 1].span = 2; }
+  STATE.widgets = types.filter(t => t !== 'insight').map(t => defaultWidget(d, t, m.x, m.y, m.g));
+  dashDefaultLayout(d, m);
   if (STATE.widgetsOwner !== STATE.dashboard || !STATE.kpis) { STATE.kpis = defaultKpis(d); STATE.dashFilter = null; }
   STATE.widgetsOwner = STATE.dashboard;
   DASH_HISTORY.undo = []; DASH_HISTORY.redo = [];
   syncSelected();
+}
+
+/* First row: the lead chart (¾) beside an AI insight tile (¼); then quarter-width charts, with the
+ * last row widened so it ends flush. Tables and heatmaps keep at least half a row. */
+function dashDefaultLayout(d, m) {
+  const ws = STATE.widgets;
+  if (!ws.length) return;
+  const lead = ws[0];
+  lead.cols = 3; lead.height = 'l';
+  const ins = defaultWidget(d, 'insight', lead.x, lead.y, m.g);
+  ins.cols = 1; ins.height = 'l';
+  ws.splice(1, 0, ins);
+  const rest = ws.slice(2);
+  rest.forEach(w => { w.cols = ['table', 'heatmap'].includes(w.type) ? 2 : 1; });
+  let spare = (4 - rest.reduce((a, w) => a + w.cols, 0) % 4) % 4;   // empty quarters on the last row
+  for (let i = rest.length - 1; spare > 0 && i >= 0; i--) {
+    const add = Math.min(spare, 4 - rest[i].cols);
+    rest[i].cols += add; spare -= add;
+  }
 }
 
 /* ---------- undo / redo ---------- */
@@ -57,7 +73,7 @@ function updateUndoButtons() {
 }
 document.addEventListener('keydown', e => {
   const view = document.getElementById('view-dashboard');
-  if (!view || !view.classList.contains('active') || !(e.ctrlKey || e.metaKey)) return;
+  if (!view || !view.classList.contains('show') || !(e.ctrlKey || e.metaKey)) return;
   if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName) || document.activeElement.isContentEditable) return;
   if (e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); dashUndo(); }
   else if (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey)) { e.preventDefault(); dashRedo(); }
@@ -93,6 +109,7 @@ function dashSubtitle() {
 }
 
 /* ---------- KPI cards ---------- */
+const KPI_TINTS = ['#f97316', '#3b82f6', '#a855f7', '#eab308', '#ef4444', '#14b8a6'];
 function renderKpis() {
   const d = STATE.cleanData, row = document.getElementById('kpiRow');
   const num = ceCols(d, 'num');
@@ -100,13 +117,13 @@ function renderKpis() {
     if (!d.columns.includes(k.col)) k.col = num[0] || d.columns[0];
     const st = ceKpiStats(d, k.col, k.agg), up = st.delta != null && st.delta >= 0;
     const opts = (arr, val, lab) => arr.map(o => `<option value="${escapeHtml(o)}" ${o === val ? 'selected' : ''}>${escapeHtml(lab ? lab(o) : o)}</option>`).join('');
+    const tint = KPI_TINTS[i % KPI_TINTS.length];
     return `<div class="card kpi kpi-e" data-k="${k.id}">
-      <div class="kpi-top"><div class="ico"><svg class="ic"><use href="#${KPI_ICONS[i % KPI_ICONS.length]}"/></svg></div>
-        <button class="w-icon" title="Edit KPI" onclick="kpiToggleEdit('${k.id}')"><svg class="ic sm"><use href="#i-settings"/></svg></button></div>
-      <div class="lbl">${escapeHtml(k.label || (k.agg === 'sum' ? '' : AGGS[k.agg] + ' ') + prettify(k.col))}</div>
-      <div class="val">${ceFormat(st.value, k.format)}</div>
-      ${st.delta == null ? '<div class="chg">&nbsp;</div>' : `<div class="chg ${up ? 'up' : 'down'}" title="Second half of the rows vs the first half">${up ? '▲' : '▼'} ${Math.abs(st.delta).toFixed(1)}% <span class="chg-note">vs prior half</span></div>`}
-      <div class="kpi-spark">${ceSparkSVG(st.spark, up || st.delta == null ? '#4f46e5' : '#dc2626', true)}</div>
+      <div class="kpi-top"><button class="w-icon" title="Edit KPI" onclick="kpiToggleEdit('${k.id}')"><svg class="ic sm"><use href="#i-settings"/></svg></button></div>
+      <div class="lbl"><span class="ico" style="background:${ceHex(tint, .14)};color:${tint}"><svg class="ic"><use href="#${KPI_ICONS[i % KPI_ICONS.length]}"/></svg></span>${escapeHtml(k.label || (k.agg === 'sum' ? '' : AGGS[k.agg] + ' ') + prettify(k.col))}</div>
+      <div class="kpi-main"><div class="val">${ceFormat(st.value, k.format)}</div>
+        <div class="kpi-spark">${ceSparkSVG(st.spark, tint, true)}</div></div>
+      ${st.delta == null ? '<div class="chg">&nbsp;</div>' : `<div class="chg ${up ? 'up' : 'down'}" title="Second half of the rows vs the first half">${up ? '↗' : '↘'} ${Math.abs(st.delta).toFixed(1)}% <span class="chg-note">vs prior half</span></div>`}
       <div class="kpi-edit" hidden>
         <label>Metric<select class="vt-sel" onchange="kpiSet('${k.id}','col',this.value)">${opts(k.agg === 'count' || k.agg === 'distinct' ? d.columns : num, k.col, prettify)}</select></label>
         <label>Aggregation<select class="vt-sel" onchange="kpiSet('${k.id}','agg',this.value)">${opts(Object.keys(AGGS), k.agg, a => AGGS[a])}</select></label>
@@ -193,7 +210,7 @@ function resetDashboardLayout() {
 /* ---------- chart grid ---------- */
 function widgetCardHTML(w, i) {
   const meta = CHART_BY_ID[w.type] || CHART_BY_ID.bar, id = w.id;
-  return `<div class="card chart-card w-card" id="wc_${id}" data-wid="${id}" style="grid-column:span ${w.span || 1}">
+  return `<div class="card chart-card w-card wc-${wCols(w)}" id="wc_${id}" data-wid="${id}">
     <div class="plate-head">
       <div class="w-head-l">
         <span class="w-drag" title="Drag to reorder" onmousedown="wArmDrag(this)"><svg class="ic sm"><use href="#i-drag"/></svg></span>
@@ -227,6 +244,7 @@ renderCharts = function () {
   Object.values(STATE.charts).forEach(c => { try { c && c.destroy && c.destroy(); } catch (e) {} });
   STATE.wHandles = {}; STATE.charts = {};
   grid.classList.add('w-grid');
+  STATE.widgets.forEach(wCols);
   grid.innerHTML = STATE.widgets.map(widgetCardHTML).join('') +
     `<button class="w-add" onclick="openChartGallery()"><svg class="ic"><use href="#i-plus"/></svg><b>Add a chart</b><span>${CHART_CATALOG.length} chart types</span></button>`;
   STATE.widgets.forEach(drawWidget);
@@ -260,7 +278,7 @@ function wUpdate(id, patch) {
     const meta = CHART_BY_ID[w.type];
     if (meta && meta.needs === 'group' && (!w.group || w.group === '(none)')) w.group = ceCols(STATE.cleanData, 'cat').find(c => c !== w.x) || '(none)';
     if (meta && meta.needs === 'y2' && !w.y2) w.y2 = ceCols(STATE.cleanData, 'num').find(c => c !== w.y) || '';
-    if (['table', 'heatmap'].includes(w.type) && (w.span || 1) < 2) w.span = 2;
+    if (['table', 'heatmap'].includes(w.type) && wCols(w) < 2) w.cols = 2;
   }
   rerenderWidget(id);
   if (STATE.editing === id) renderWidgetEditor();
@@ -332,7 +350,7 @@ function wMenu(ev, id) {
     <button onclick="closeWMenu();openChartGallery('${id}')"><svg class="ic sm"><use href="#i-chart"/></svg> Change type…</button>
     <button onclick="closeWMenu();duplicateWidget('${id}')"><svg class="ic sm"><use href="#i-copy"/></svg> Duplicate</button>
     <div class="wm-sep"></div>
-    <div class="wm-lbl">Width</div>${seg('span', [1, 2, 3], ['⅓', '⅔', 'Full'])}
+    <div class="wm-lbl">Width</div>${seg('cols', [1, 2, 3, 4], ['¼', '½', '¾', 'Full'])}
     <div class="wm-lbl">Height</div>${seg('height', ['s', 'm', 'l', 'xl'], ['S', 'M', 'L', 'XL'])}
     <div class="wm-sep"></div>
     <button onclick="closeWMenu();moveWidget('${id}',-1)"><svg class="ic sm"><use href="#i-left"/></svg> Move earlier</button>
@@ -399,7 +417,7 @@ const CHART_HINTS = {
   pie: 'Share of a whole (few slices)', doughnut: 'Share of a whole', halfDoughnut: 'Compact share of a whole', polarArea: 'Share with magnitude',
   treemap: 'Share of a whole, many categories', funnel: 'Stages that narrow', histogram: 'How values are distributed', scatter: 'Relationship between two metrics',
   bubble: 'Categories on two metrics, sized by rows', heatmap: 'Two categories × one metric', kpi: 'Headline number with trend', gauge: 'Progress against a target',
-  table: 'Exact numbers with inline bars'
+  table: 'Exact numbers with inline bars', insight: 'Biggest spike or drop, and what moved with it'
 };
 function openChartGallery(targetId) {
   closeChartGallery();
@@ -456,12 +474,12 @@ function renderWidgetEditor() {
   const set = (k, expr) => `wUpdate('${id}',{${k}:${expr}},{keepEditor:true})`;
   const T = w.type;
   const usesX = !['histogram', 'kpi', 'gauge', 'scatter'].includes(T);
-  const usesGroup = ['bar', 'hbar', 'line', 'area', 'stepline', 'radar', 'scatter', 'table', 'stackedBar', 'stackedHBar', 'percentBar', 'stackedArea', 'heatmap', 'cumulative'].includes(T);
+  const usesGroup = ['insight', 'bar', 'hbar', 'line', 'area', 'stepline', 'radar', 'scatter', 'table', 'stackedBar', 'stackedHBar', 'percentBar', 'stackedArea', 'heatmap', 'cumulative'].includes(T);
   const usesY2 = ['combo', 'scatter', 'bubble'].includes(T);
   const usesAgg = !['histogram', 'scatter'].includes(T);
-  const usesSort = usesX && !['waterfall'].includes(T);
+  const usesSort = usesX && !['waterfall', 'insight'].includes(T);
   const lineish = ['line', 'area', 'stackedArea', 'cumulative', 'combo', 'radar', 'pareto'].includes(T);
-  const htmlType = ['table', 'heatmap', 'treemap', 'kpi'].includes(T);
+  const htmlType = ['table', 'heatmap', 'treemap', 'kpi', 'insight'].includes(T);
   const metricCols = w.agg === 'count' || w.agg === 'distinct' ? d.columns : num;
   const field = (label, html, hint) => `<label class="we-f"><span>${label}</span>${html}${hint ? `<small>${hint}</small>` : ''}</label>`;
   const toggle = (k, label, def) => { const on = w[k] == null ? def : !!w[k]; return `<button class="we-toggle ${on ? 'on' : ''}" onclick="${set(k, String(!on))}"><i></i>${label}</button>`; };
@@ -480,11 +498,11 @@ function renderWidgetEditor() {
     ${T === 'gauge' ? field('Target', `<input class="inp" type="number" value="${w.target || ''}" placeholder="Max of the column" onchange="${set('target', 'parseFloat(this.value)||0')}">`) : ''}
     <div class="we-note"><svg class="ic sm"><use href="#i-filter"/></svg> Dashboard filter: ${STATE.dashFilter && STATE.dashFilter.col ? `<b>${escapeHtml(prettify(STATE.dashFilter.col))} = ${escapeHtml(STATE.dashFilter.value || 'all')}</b>` : 'none'} (set it in the toolbar)</div>`;
 
-  const pal = Object.keys(PALETTES).map(k => `<button class="we-pal ${(w.palette || 'indigo') === k ? 'on' : ''}" title="${k}" onclick="${set('palette', `'${k}'`)};"><span>${PALETTES[k].slice(0, 5).map(c => `<i style="background:${c}"></i>`).join('')}</span>${k}</button>`).join('');
+  const pal = Object.keys(PALETTES).map(k => `<button class="we-pal ${(w.palette || 'ember') === k ? 'on' : ''}" title="${k}" onclick="${set('palette', `'${k}'`)};"><span>${PALETTES[k].slice(0, 5).map(c => `<i style="background:${c}"></i>`).join('')}</span>${k}</button>`).join('');
   const styleTab = `
     ${field('Colour palette', `<div class="we-pals">${pal}</div>`)}
     ${field('Main colour', `<div class="we-color"><input type="color" value="${w.color || cePalette(Object.assign({}, w, { color: '' }))[0]}" onchange="${set('color', 'this.value')}"><button class="btn sm ghost" onclick="${set('color', "''")}">Use palette</button></div>`)}
-    ${field('Width', seg('span', [1, 2, 3], ['⅓ row', '⅔ row', 'Full row']))}
+    ${field('Width', seg('cols', [1, 2, 3, 4], ['¼', '½', '¾', 'Full']), 'Rows show up to 4 columns, fewer when the screen is narrow')}
     ${field('Height', seg('height', ['s', 'm', 'l', 'xl'], ['S', 'M', 'L', 'XL']))}
     ${field('Number format', `<select class="inp" onchange="${set('format', 'this.value')}">${opt(Object.keys(FORMATS), w.format || 'auto', f => FORMATS[f])}</select>`)}
     ${htmlType ? '' : field('Legend', seg('legend', [null, true, false], ['Auto', 'Show', 'Hide']))}

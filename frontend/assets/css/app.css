@@ -421,7 +421,7 @@
   .empty .ei{color:var(--brand)}
 
   @media(prefers-reduced-motion:reduce){.aurora{display:none}*{animation-duration:.001ms!important;transition-duration:.05ms!important}}
-  @media(max-width:1024px){.app{grid-template-columns:72px 1fr}.nav-label,.sb-foot,.nav-item .badge{display:none}.nav-item{justify-content:center;gap:0;font-size:0;padding:11px}.nav-item svg{font-size:14px}.brand small{display:none}}
+  /* narrow screens: the sidebar starts collapsed (core/shell.js), see theme.css .sb-collapsed */
   @media(max-width:680px){.kpi-row{grid-template-columns:1fr 1fr!important}.main{padding:18px 14px 70px}.env-pill{display:none}}
 
   /* ---------- What-If Analysis ---------- */

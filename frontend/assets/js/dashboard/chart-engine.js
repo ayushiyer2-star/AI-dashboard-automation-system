@@ -39,7 +39,8 @@ const CHART_CATALOG = [
   // Single value & tables
   { id: 'kpi', name: 'KPI + sparkline', cat: 'Single value', ic: 'i-kpi' },
   { id: 'gauge', name: 'Gauge', cat: 'Single value', ic: 'i-gauge' },
-  { id: 'table', name: 'Table', cat: 'Single value', ic: 'i-table' }
+  { id: 'table', name: 'Table', cat: 'Single value', ic: 'i-table' },
+  { id: 'insight', name: 'AI insight', cat: 'Single value', ic: 'i-spark' }
 ];
 const CHART_CATS = ['Comparison', 'Trend', 'Composition', 'Distribution', 'Single value'];
 const CHART_BY_ID = Object.fromEntries(CHART_CATALOG.map(c => [c.id, c]));
@@ -51,11 +52,12 @@ CHART_TYPES.forEach(t => { const c = CHART_BY_ID[t.id]; if (c) { t.name = c.name
 const BASIC_TYPE = {
   stackedBar: 'bar', stackedHBar: 'hbar', percentBar: 'bar', pareto: 'bar', histogram: 'bar', waterfall: 'bar',
   heatmap: 'bar', table: 'bar', kpi: 'line', combo: 'bar', cumulative: 'area', stackedArea: 'area',
-  halfDoughnut: 'doughnut', gauge: 'doughnut', treemap: 'pie', funnel: 'hbar'
+  halfDoughnut: 'doughnut', gauge: 'doughnut', treemap: 'pie', funnel: 'hbar', insight: 'bar'
 };
 function basicChartType(t) { return BASIC_TYPE[t] || t; }
 
 const PALETTES = {
+  ember: ['#f97316', '#3b82f6', '#a855f7', '#14b8a6', '#eab308', '#ef4444', '#22c55e', '#ec4899', '#64748b'],
   indigo: ['#4f46e5', '#0891b2', '#a855f7', '#34d399', '#f6c453', '#fb7185', '#60a5fa', '#7a5cd0', '#94a3b8'],
   ocean: ['#0c4a6e', '#0369a1', '#0891b2', '#06b6d4', '#22d3ee', '#67e8f9', '#38bdf8', '#7dd3fc', '#94a3b8'],
   sunset: ['#be123c', '#e11d48', '#f97316', '#f59e0b', '#facc15', '#fb7185', '#c026d3', '#7c3aed', '#94a3b8'],
@@ -65,8 +67,8 @@ const PALETTES = {
 };
 const AGGS = { sum: 'Sum', avg: 'Average', count: 'Count', min: 'Min', max: 'Max', median: 'Median', distinct: 'Distinct count' };
 const FORMATS = { auto: 'Auto (1.2K)', full: 'Full (1,234)', decimal: 'Decimal (1,234.56)', currency: 'Currency ($1.2K)', percent: 'Percent (12.3%)' };
-const HEIGHTS = { s: 200, m: 260, l: 360, xl: 480 };
-const INK = '#586b86', GRID = 'rgba(20,40,90,.07)';
+const HEIGHTS = { s: 170, m: 220, l: 320, xl: 440 };
+const INK = '#8a94a6', GRID = 'rgba(255,255,255,.06)';
 
 /* ---------- data helpers ---------- */
 function ceNum(v) { if (typeof v === 'number') return v; const n = parseFloat(String(v).replace(/[,$%\s]/g, '')); return isFinite(n) ? n : NaN; }
@@ -158,7 +160,7 @@ function ceHex(c, a) {
   const h = c.replace('#', ''); const n = parseInt(h.length === 3 ? h.split('').map(x => x + x).join('') : h, 16);
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
 }
-function cePalette(w) { const p = (PALETTES[w.palette] || PALETTES.indigo).slice(); if (w.color) p[0] = w.color; return p; }
+function cePalette(w) { const p = (PALETTES[w.palette] || PALETTES.ember).slice(); if (w.color) p[0] = w.color; return p; }
 function ceSafeId(s) { return String(s).replace(/[^\w-]/g, '_'); }
 
 /* ---------- inline plugin: value labels ---------- */
@@ -167,7 +169,7 @@ const ceValueLabels = {
   afterDatasetsDraw(chart, args, opts) {
     if (!opts || !opts.enabled) return;
     const { ctx } = chart; ctx.save();
-    ctx.font = '600 10.5px Inter, system-ui, sans-serif'; ctx.fillStyle = '#33415c'; ctx.textAlign = 'center';
+    ctx.font = '600 10.5px Inter, system-ui, sans-serif'; ctx.fillStyle = '#cbd5e1'; ctx.textAlign = 'center';
     const circ = ['pie', 'doughnut', 'polarArea'].includes(chart.config.type);
     const visible = chart.data.datasets.map((ds, di) => di).filter(di => !chart.getDatasetMeta(di).hidden && !chart.data.datasets[di].ceNoLabels);
     const crowded = !circ && visible.reduce((a, di) => a + chart.getDatasetMeta(di).data.length, 0) > 40;
@@ -181,7 +183,7 @@ const ceValueLabels = {
         else if (typeof v === 'object') v = v.y;
         if (meta.data.length > 30 && i % Math.ceil(meta.data.length / 30)) return;   // avoid clutter
         const txt = ceFormat(v, opts.format);
-        if (circ) { const p = el.tooltipPosition(); ctx.fillStyle = '#fff'; ctx.fillText(txt, p.x, p.y); ctx.fillStyle = '#33415c'; return; }
+        if (circ) { const p = el.tooltipPosition(); ctx.fillStyle = '#fff'; ctx.fillText(txt, p.x, p.y); ctx.fillStyle = '#cbd5e1'; return; }
         const horiz = chart.options.indexAxis === 'y';
         if (horiz) { ctx.textAlign = 'left'; ctx.fillText(txt, el.x + 4, el.y + 3.5); ctx.textAlign = 'center'; }
         else ctx.fillText(txt, el.x, el.y - 5);
@@ -202,7 +204,7 @@ function ceBaseOptions(w, opts) {
     interaction: { mode: o.circ ? 'nearest' : 'index', intersect: !!o.circ },
     plugins: {
       legend: { display: o.legend, position: o.circ ? 'right' : 'top', align: 'end', labels: { color: INK, boxWidth: 10, boxHeight: 10, usePointStyle: true, font: { size: 11 } } },
-      tooltip: { backgroundColor: '#0f1b33', padding: 10, cornerRadius: 8, titleFont: { weight: '600' },
+      tooltip: { backgroundColor: '#1a2130', borderColor: '#2b3446', borderWidth: 1, titleColor: '#e7ebf2', bodyColor: '#c4cbd8', padding: 10, cornerRadius: 8, titleFont: { weight: '600' },
         callbacks: { label: c => { const raw = c.dataset.ceRaw ? c.dataset.ceRaw[c.dataIndex] : (c.parsed && typeof c.parsed === 'object' ? (c.chart.options.indexAxis === 'y' ? c.parsed.x : (c.parsed.y ?? c.parsed.r ?? c.parsed)) : c.parsed);
           const name = c.dataset.label || c.label || ''; return ' ' + (name ? name + ': ' : '') + (o.percent ? Number(raw).toFixed(1) + '%' : ceFormat(Number(raw), w.format)); } } },
       ceValueLabels: { enabled: !!w.labels, format: o.percent ? 'percent' : w.format }
@@ -354,7 +356,7 @@ function ceConfig(d, w) {
       const target = w.target > 0 ? w.target : (Math.max(...all, 1));
       const pct = Math.max(0, Math.min(100, val / target * 100));
       const color = pct >= 75 ? '#10b981' : pct >= 45 ? pal[0] : '#f59e0b';
-      return { type: 'doughnut', ceGauge: { val, target, pct }, data: { datasets: [{ data: [pct, 100 - pct], backgroundColor: [color, 'rgba(20,40,90,.07)'], borderWidth: 0, ceNoLabels: true }] },
+      return { type: 'doughnut', ceGauge: { val, target, pct }, data: { datasets: [{ data: [pct, 100 - pct], backgroundColor: [color, 'rgba(255,255,255,.07)'], borderWidth: 0, ceNoLabels: true }] },
         options: { rotation: -120, circumference: 240, cutout: '76%', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { enabled: false } } } };
     }
   }
@@ -377,7 +379,7 @@ function ceHeatmapHTML(d, w) {
   const s = ceSeries(d, Object.assign({}, w, { group: gcol, limit: w.limit || 14 }));
   const all = [].concat(...s.series.map(x => x.values)); const mn = Math.min(...all), mx = Math.max(...all);
   const base = cePalette(w)[0];
-  const cell = v => { const t = mx > mn ? (v - mn) / (mx - mn) : .5; return `<td style="background:${ceHex(base, .06 + t * .86)};color:${t > .55 ? '#fff' : '#1e293b'}" title="${ceFormat(v, w.format)}">${ceFormat(v, w.format)}</td>`; };
+  const cell = v => { const t = mx > mn ? (v - mn) / (mx - mn) : .5; return `<td style="background:${ceHex(base, .06 + t * .86)};color:${t > .55 ? '#fff' : '#d5dbe5'}" title="${ceFormat(v, w.format)}">${ceFormat(v, w.format)}</td>`; };
   return `<div class="wt-wrap"><table class="wt heat"><thead><tr><th>${escapeHtml(prettify(w.x))} \\ ${escapeHtml(prettify(gcol))}</th>${s.series.map(x => `<th>${escapeHtml(x.name)}</th>`).join('')}</tr></thead>
     <tbody>${s.labels.map((l, i) => `<tr><th>${escapeHtml(l)}</th>${s.series.map(x => cell(x.values[i])).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
@@ -428,6 +430,69 @@ function ceKpiHTML(d, w) {
     <div class="wk-spark">${ceSparkSVG(st.spark, color, true)}</div></div>`;
 }
 
+
+/* Width in quarter columns (1-4). Layouts saved before the 4-column grid used span 1-3 (thirds). */
+function wCols(w) {
+  if (!(w.cols >= 1 && w.cols <= 4)) w.cols = { 1: 1, 2: 2, 3: 4 }[w.span] || 1;
+  return w.cols;
+}
+
+/* AI insight tile: the most unusual point in the metric across the dimension, and what moved with it.
+ * Everything is computed from the rows on screen (z-score against the mean of all points); nothing is guessed. */
+function ceInsightStats(d, w) {
+  const s = ceSeries(d, Object.assign({}, w, { group: '(none)', limit: 0, sort: w.sort || (ceLooksTemporal(d, w.x) ? 'label' : 'none') }));
+  const vals = s.total, n = vals.length;
+  if (n < 3) return null;
+  const mean = vals.reduce((a, b) => a + b, 0) / n;
+  const sd = Math.sqrt(vals.reduce((a, b) => a + (b - mean) ** 2, 0) / n);
+  let k = 0; vals.forEach((v, i) => { if (Math.abs(v - mean) > Math.abs(vals[k] - mean)) k = i; });
+  const z = sd ? (vals[k] - mean) / sd : 0;
+  const label = s.labels[k], xi = d.columns.indexOf(w.x), rows = ceRows(d);
+  const at = rows.filter(r => String(r[xi] ?? '(blank)') === label);
+  const factors = [];
+  if (w.group && w.group !== '(none)' && d.columns.includes(w.group)) {
+    // which segments of the split moved most at that point, vs their own average per point
+    const gs = ceSeries(d, Object.assign({}, w, { limit: 0 }));
+    gs.series.forEach(g => {
+      const avg = g.values.reduce((a, b) => a + b, 0) / g.values.length, v = g.values[gs.labels.indexOf(label)];
+      if (avg && v != null) factors.push({ name: g.name, pct: (v - avg) / Math.abs(avg) * 100 });
+    });
+  } else {
+    // the other numeric columns at that point vs their average point
+    ceCols(d, 'num').filter(c => c !== w.y).forEach(c => {
+      const ww = Object.assign({}, w, { y: c, agg: ceDefaultAgg(d, c), group: '(none)', limit: 0 });
+      const cs = ceSeries(d, ww), avg = cs.total.reduce((a, b) => a + b, 0) / cs.total.length, v = cs.total[cs.labels.indexOf(label)];
+      if (avg && v != null) factors.push({ name: prettify(c), pct: (v - avg) / Math.abs(avg) * 100 });
+    });
+  }
+  factors.sort((a, b) => (z >= 0 ? b.pct - a.pct : a.pct - b.pct));
+  return { label, value: vals[k], mean, z, pct: mean ? (vals[k] - mean) / Math.abs(mean) * 100 : 0, rows: at.length, factors: factors.slice(0, 3), points: n };
+}
+function ceInsightHTML(d, w) {
+  const st = ceInsightStats(d, w);
+  const metric = prettify(w.y), dim = prettify(w.x);
+  if (!st) return `<div class="wi"><span class="wi-badge low">Not enough data</span><p>Needs at least three ${escapeHtml(dim)} values to spot unusual points.</p></div>`;
+  const az = Math.abs(st.z), up = st.z >= 0;
+  const level = az >= 2 ? ['high', 'High impact'] : az >= 1.5 ? ['med', 'Medium impact'] : ['low', 'Within normal range'];
+  const head = az < 1.5 ? `${escapeHtml(metric)} is steady across ${escapeHtml(dim)}`
+    : `Unusual ${up ? 'spike' : 'drop'} in ${escapeHtml(metric)} at ${escapeHtml(st.label)}`;
+  const q = az < 1.5 ? `What drives ${metric} across ${dim}?` : `Why did ${metric} ${up ? 'spike' : 'drop'} at ${st.label}?`;
+  const maxF = Math.max(1, ...st.factors.map(f => Math.abs(f.pct)));
+  return `<div class="wi">
+    <span class="wi-badge ${level[0]}">${level[1]}</span>
+    <h4>${head}</h4>
+    <p><b>${escapeHtml(st.label)}</b> recorded <b>${ceFormat(st.value, w.format)}</b>, ${Math.abs(st.pct).toFixed(1)}% ${up ? 'above' : 'below'} the average of ${ceFormat(st.mean, w.format)} across ${st.points} ${escapeHtml(dim)} values (${az.toFixed(1)}σ).</p>
+    ${st.factors.length ? `<div class="wi-sub">Moved with it</div>${st.factors.map(f => `<div class="wi-f"><span>${escapeHtml(f.name)}</span><b class="${f.pct >= 0 ? 'up' : 'down'}">${f.pct >= 0 ? '+' : ''}${f.pct.toFixed(0)}%</b><i><em style="width:${(Math.abs(f.pct) / maxF * 100).toFixed(0)}%"></em></i></div>`).join('')}` : ''}
+    <div class="wi-acts">
+      <button class="btn" onclick="nav('insights')">Full analysis</button>
+      <button class="btn primary" data-q="${escapeHtml(q)}" onclick="ceAskInsight(this.dataset.q)">Ask AI why</button>
+    </div></div>`;
+}
+function ceAskInsight(q) {
+  const pb = document.getElementById('pbInput'); if (!pb) return;
+  pb.value = q; askPrompt();
+}
+
 /* ---------- render ---------- */
 function renderWidget(d, w, box) {
   box.innerHTML = '';
@@ -439,6 +504,7 @@ function renderWidget(d, w, box) {
     if (w.type === 'heatmap') { box.innerHTML = ceHeatmapHTML(d, w); return { destroy() {} }; }
     if (w.type === 'treemap') { box.innerHTML = ceTreemapHTML(d, w); return { destroy() {} }; }
     if (w.type === 'kpi') { box.innerHTML = ceKpiHTML(d, w); return { destroy() {} }; }
+    if (w.type === 'insight') { box.innerHTML = ceInsightHTML(d, w); return { destroy() {} }; }
     const cfg = ceConfig(d, w) || ceConfig(d, Object.assign({}, w, { type: 'bar' }));
     const canvas = document.createElement('canvas'); box.appendChild(canvas);
     if (cfg.ceGauge) {
@@ -478,8 +544,8 @@ function defaultWidget(d, type, x, y, group) {
     id: 'w' + Math.random().toString(36).slice(2, 9), type: meta.id, title: '', x: xx, y: yy,
     y2: num.find(c => c !== yy) || '', group: ['bar', 'hbar', 'line', 'area', 'radar', 'scatter', 'table', 'stepline'].includes(meta.id) || meta.needs === 'group' ? g : '(none)',
     agg: type === 'gauge' ? 'avg' : ceDefaultAgg(d, yy), sort: 'none', limit: 0, bins: 0, target: 0,
-    palette: 'indigo', color: '', span: ['table', 'heatmap', 'combo', 'stackedArea'].includes(meta.id) ? 2 : 1, height: 'm',
-    legend: null, labels: false, smooth: true, grid: true, format: 'auto', sql: true
+    palette: 'ember', color: '', cols: ['table', 'heatmap', 'combo', 'stackedArea'].includes(meta.id) ? 2 : 1, height: 'm',
+    legend: null, labels: false, smooth: true, grid: true, format: 'auto', sql: false
   };
   if (['pie', 'doughnut', 'halfDoughnut', 'polarArea', 'funnel', 'pareto', 'treemap'].includes(w.type)) w.limit = 8;
   return w;
@@ -504,6 +570,7 @@ function widgetTitle(w) {
     case 'kpi': return (AGGS[w.agg] || 'Total') + ' ' + m;
     case 'gauge': return m + ' vs target';
     case 'table': return 'Top ' + c + ' by ' + m;
+    case 'insight': return 'AI insight';
     case 'radar': return m + ' profile by ' + c;
     default: return ag + m + ' by ' + c;
   }

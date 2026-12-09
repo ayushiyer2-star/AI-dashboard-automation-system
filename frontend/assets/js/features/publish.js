@@ -3,7 +3,7 @@ function publishDashboard(){
   if(!STATE.cleanData||!STATE.dashboard){toast('Open or create a dashboard first');return;}
   const d=STATE.cleanData, cat=dashCat(), metric=dashVal();
   const charts=(STATE.widgets&&typeof ceSeries==='function')
-    ? STATE.widgets.map(w=>{const s=ceSeries(d,Object.assign({},w,{group:'(none)'}));return {type:basicChartType(w.type),labels:s.labels,values:s.total,title:widgetTitle(w)};})
+    ? STATE.widgets.filter(w=>w.type!=='insight').map(w=>{const s=ceSeries(d,Object.assign({},w,{group:'(none)'}));return {type:basicChartType(w.type),labels:s.labels,values:s.total,title:widgetTitle(w)};})
     : STATE.selectedCharts.map(t=>{const agg=aggregate(d,cat,metric);return {type:t,labels:agg.labels,values:agg.values,title:plateTitle(t,metric,cat)};});
   const numCols=d.columns.filter(c=>d.types[c]==='num');
   const kpis=numCols.slice(0,4).map(c=>{const v=colVals(d,c);return {label:prettify(c),val:fmt(v.reduce((a,b)=>a+b,0))};});
