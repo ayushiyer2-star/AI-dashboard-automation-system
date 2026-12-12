@@ -6,6 +6,7 @@ import base64
 import hashlib
 import hmac
 import os
+import secrets
 from datetime import UTC, datetime, timedelta
 
 import jwt
@@ -13,6 +14,13 @@ import jwt
 from app.core.config import get_settings
 
 _ITERATIONS = 390_000
+_EPHEMERAL_KEY = secrets.token_urlsafe(48)
+
+
+def _signing_key() -> str:
+    """JWT_SECRET, or a per-process random key when unset (startup requires it if auth is on)."""
+    configured = get_settings().jwt_secret
+    return configured.get_secret_value() if configured else _EPHEMERAL_KEY
 
 
 def hash_password(password: str) -> str:
@@ -36,9 +44,9 @@ def create_access_token(subject: str, role: str) -> str:
     s = get_settings()
     now = datetime.now(UTC)
     payload = {"sub": subject, "role": role, "iat": now, "exp": now + timedelta(minutes=s.jwt_expire_minutes)}
-    return jwt.encode(payload, s.jwt_secret.get_secret_value(), algorithm=s.jwt_algorithm)
+    return jwt.encode(payload, _signing_key(), algorithm=s.jwt_algorithm)
 
 
 def decode_access_token(token: str) -> dict:
     s = get_settings()
-    return jwt.decode(token, s.jwt_secret.get_secret_value(), algorithms=[s.jwt_algorithm])
+    return jwt.decode(token, _signing_key(), algorithms=[s.jwt_algorithm])

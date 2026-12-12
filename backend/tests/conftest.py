@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import secrets
 import tempfile
 from types import SimpleNamespace
 from typing import Any
@@ -11,6 +12,8 @@ _tmp = tempfile.mkdtemp()
 os.environ["DATABASE_URL"] = f"sqlite:///{_tmp}/test.db"
 os.environ["ENVIRONMENT"] = "test"
 os.environ["SERVE_FRONTEND"] = "false"
+os.environ["JWT_SECRET"] = secrets.token_hex(32)
+os.environ["ADMIN_PASSWORD"] = secrets.token_hex(8)
 os.environ.pop("ANTHROPIC_API_KEY", None)
 
 # Tests must not read the developer's .env (real API key, admin password, ...).

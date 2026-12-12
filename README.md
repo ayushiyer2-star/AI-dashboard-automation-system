@@ -42,7 +42,7 @@ Without a key the app still works: every AI surface falls back to the determinis
 ## Production-style stack (Docker)
 
 ```powershell
-Copy-Item .env.example .env   # then set ANTHROPIC_API_KEY, JWT_SECRET, ADMIN_PASSWORD, AUTH_ENABLED=true
+Copy-Item .env.example .env   # then set POSTGRES_PASSWORD, ANTHROPIC_API_KEY, JWT_SECRET, ADMIN_PASSWORD, AUTH_ENABLED=true
 docker compose up -d --build
 ```
 
@@ -116,11 +116,13 @@ docker-compose.yml  .env.example  scripts/{dev,test}.ps1
 .\scripts\test.ps1
 ```
 
-Runs pytest (16 tests; the Claude client is faked, so no API calls or cost), ruff, and a syntax check of every frontend module.
+Runs pytest (21 tests; the Claude client is faked, so no API calls or cost), ruff, and a syntax check of every frontend module.
 
 ## Configuration
 
-All settings are environment variables. See [.env.example](.env.example). The main ones: `ANTHROPIC_API_KEY`, `CLAUDE_MODEL`, `CLAUDE_EFFORT`, `DATABASE_URL`, `AUTH_ENABLED`, `JWT_SECRET`, `ADMIN_EMAIL` / `ADMIN_PASSWORD`, `CORS_ORIGINS`.
+All settings are environment variables. See [.env.example](.env.example). The main ones: `ANTHROPIC_API_KEY`, `CLAUDE_MODEL`, `CLAUDE_EFFORT`, `DATABASE_URL`, `AUTH_ENABLED`, `JWT_SECRET`, `ADMIN_EMAIL` / `ADMIN_PASSWORD`, `POSTGRES_PASSWORD`, `CORS_ORIGINS`.
+
+No secret has a built-in default. With `AUTH_ENABLED=true` the API refuses to start until `JWT_SECRET` (32+ characters) is set, and needs `ADMIN_PASSWORD` (8+) to create the first admin; `docker compose` needs `POSTGRES_PASSWORD`. `.env` is git-ignored, so keep real values there.
 
 ## Known limits / next steps
 
