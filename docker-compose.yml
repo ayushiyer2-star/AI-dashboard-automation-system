@@ -6,7 +6,7 @@ services:
     environment:
       POSTGRES_DB: dashboard
       POSTGRES_USER: dashboard
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dashboard}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -22,7 +22,7 @@ services:
       - path: .env
         required: false
     environment:
-      DATABASE_URL: postgresql+psycopg://dashboard:${POSTGRES_PASSWORD:-dashboard}@db:5432/dashboard
+      DATABASE_URL: postgresql+psycopg://dashboard:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/dashboard
       SERVE_FRONTEND: "false"
     depends_on:
       db:

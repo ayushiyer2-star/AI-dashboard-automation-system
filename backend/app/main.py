@@ -33,7 +33,7 @@ def _seed_admin(settings: Settings) -> None:
         if db.scalar(select(User).where(User.email == settings.admin_email.lower())):
             return
         db.add(User(email=settings.admin_email.lower(), name=settings.admin_name, role="admin",
-                    password_hash=hash_password(settings.admin_password.get_secret_value())))
+                    password_hash=hash_password(settings.require_auth_secret("admin_password"))))
         db.commit()
         log.info("seeded admin user %s", settings.admin_email)
 
@@ -44,10 +44,10 @@ def create_app(settings: Settings | None = None, claude: ClaudeGateway | None = 
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
+        if settings.auth_enabled:
+            settings.require_auth_secret("jwt_secret")
         init_db()
         _seed_admin(settings)
-        if settings.environment == "production" and settings.jwt_secret.get_secret_value().startswith("dev-only-insecure"):
-            log.warning("JWT_SECRET is the default value; set a strong secret in production")
         log.info("API started (model=%s, auth=%s)", settings.claude_model, settings.auth_enabled)
         yield
 
